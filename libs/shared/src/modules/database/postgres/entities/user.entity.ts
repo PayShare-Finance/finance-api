@@ -1,0 +1,62 @@
+
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+
+import { UserTeamEntity } from './user-team.entity';
+import { PurchasePaymentEntity } from './purchase-payment.entity';
+
+@Entity('users')
+export class UserEntity {
+  @PrimaryGeneratedColumn('identity', { type: 'int' })
+  id: number;
+
+  @Column({ type: 'varchar', length: 120 })
+  name: string;
+
+  @Column({ type: 'varchar', length: 100, unique: true })
+  slug: string;
+
+  @Column({ type: 'varchar', length: 254, unique: true })
+  mail: string;
+
+  @Column({ type: 'varchar', length: 255 })
+  password: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  pixKey: string | null;
+
+  @CreateDateColumn({
+    name: 'created_at',
+    type: 'timestamptz',
+  })
+  createdAt: Date;
+
+  @UpdateDateColumn({
+    name: 'updated_at',
+    type: 'timestamptz',
+  })
+  updatedAt: Date;
+
+  @Column({
+    name: 'deactivated_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  deactivatedAt: Date | null;
+
+  @OneToMany(() => UserTeamEntity, (userTeam) => userTeam.user)
+  teams: UserTeamEntity[];
+
+  @OneToMany(
+    () => PurchasePaymentEntity,
+    (payment) => payment.user,
+  )
+  payments: PurchasePaymentEntity[];
+}
+
