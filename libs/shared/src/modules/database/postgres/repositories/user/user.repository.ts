@@ -2,32 +2,59 @@ import { Injectable } from "@nestjs/common";
 import { IsNull, Repository } from "typeorm";
 import { UserEntity } from "../../entities";
 import { IUserRepository } from "./user.repository.interface";
-import { DataSource } from "typeorm/browser";
+import { CreateUserInputDTO, CreateUserOutputDTO } from "./dto";
+import { InjectRepository } from "@nestjs/typeorm";
 
 @Injectable()
 export class UserRepository
-  extends Repository<UserEntity>
-    implements IUserRepository{
-      constructor(
-        private readonly dataSource: DataSource
-      ){
-        super(UserEntity, dataSource.createEntityManager());
+implements IUserRepository{
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly repository: Repository<UserEntity>,
+  ) {}
+
+  async findByMail(mail: string): Promise<UserEntity | null> {
+    return this.repository.findOne({
+      where: {
+        mail
       }
+    });
+  }
 
-    async findByMail(mail: string): Promise<UserEntity | null> {
-        return this.findOne({
-          where: {
-            mail
-          }
-        });
-    }
+  async findActiveByMail(mail: string): Promise<UserEntity | null> {
+    return this.repository.findOne({
+      where: {
+        mail,
+        deactivatedAt: IsNull() 
+      }
+    });
+  }
 
-    async findActiveByMail(mail: string): Promise<UserEntity | null> {
-        return this.findOne({
-          where: {
-            mail,
-            deactivatedAt: IsNull() 
-          }
-        });
-    }
+
+  async createUser({
+    name,
+    slug,
+    mail,
+    password,
+    pixKey,
+  }: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
+
+    const user = this.repository.create({
+      name,
+      slug,
+      mail,
+      password,
+      pixKey,
+    });
+
+    const savedUser = await this.repository.save(user);
+
+    return {
+      id: savedUser.id,
+      name: savedUser.name,
+      slug: savedUser.slug,
+      mail: savedUser.mail,
+      pixKey: savedUser.pixKey,
+    };
+  }
 }

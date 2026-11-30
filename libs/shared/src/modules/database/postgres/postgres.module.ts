@@ -1,7 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { USER_REPOSITORY, UserRepository } from './repositories';
-import { UserEntity } from './entities';
+import {
+  UserEntity,
+  TeamEntity,
+  UserTeamEntity,
+  PurchaseEntity,
+  PurchasePaymentEntity,
+} from './entities';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 const repositories = [
   {
@@ -12,22 +19,33 @@ const repositories = [
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
+    ConfigModule.forRoot({
+      envFilePath: '.env'
+    }),
 
-      host: process.env.POSTGRES_HOST,
-      port: Number(process.env.POSTGRES_PORT),
-      username: process.env.POSTGRES_USER,
-      password: process.env.POSTGRES_PASSWORD,
-      database: process.env.POSTGRES_DB,
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: config.get<string>('POSTGRES_HOST'),
+        port: config.get<number>('POSTGRES_PORT'),
+        username: config.get<string>('POSTGRES_USER'),
+        password: config.get<string>('POSTGRES_PASSWORD'),
+        database: config.get<string>('POSTGRES_DB'),
 
-      autoLoadEntities: true,
+        autoLoadEntities: true,
 
-      synchronize: false,
+        synchronize: false,
+      }),
     }),
 
     TypeOrmModule.forFeature([
-      UserEntity
+      UserEntity,
+      TeamEntity,
+      UserTeamEntity,
+      PurchaseEntity,
+      PurchasePaymentEntity,
     ])
   ],
   providers: [
