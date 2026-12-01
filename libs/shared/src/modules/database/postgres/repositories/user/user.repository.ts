@@ -57,4 +57,25 @@ implements IUserRepository{
       pixKey: savedUser.pixKey,
     };
   }
+
+  async updateRefreshTokenHash(
+    userId: number,
+    refreshTokenHash: string | null,
+  ): Promise<void> {
+    await this.repository.update(
+      userId,
+      { refreshTokenHash },
+    );
+  }
+
+  async findByIdWithRefreshToken(
+    userId: number,
+  ): Promise<UserEntity | null> {
+    return this.repository
+    .createQueryBuilder("user")
+    .addSelect("user.refreshTokenHash")
+    .where("user.id = :userId", { userId })
+    .andWhere("user.deactivatedAt IS NULL")
+    .getOne();
+  }
 }

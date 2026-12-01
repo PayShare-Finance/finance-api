@@ -31,6 +31,15 @@ export class UserEntity {
   @Column({ name: "pix_key", type: 'varchar', length: 255, nullable: true })
   pixKey: string | null;
 
+  @Column({
+    name: 'refresh_token_hash',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    select: false,
+  })
+  refreshTokenHash: string | null;
+
   @CreateDateColumn({
     name: 'created_at',
     type: 'timestamptz',
