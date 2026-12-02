@@ -78,4 +78,12 @@ implements IUserRepository{
     .andWhere("user.deactivatedAt IS NULL")
     .getOne();
   }
+
+  async findById(id: number): Promise<UserEntity | null> {
+    return this.repository.findOne({
+      where: {
+        id
+      }
+    });
+  }
 }

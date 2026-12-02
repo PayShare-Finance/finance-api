@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AdministrativeApiModule } from './administrative-api.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AdministrativeApiModule);
@@ -9,11 +10,21 @@ async function bootstrap() {
     origin: 'http://localhost:3000',
   });
 
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    })
+  );
+
+  app.setGlobalPrefix("/api/admin")
+
   const config = new DocumentBuilder()
-  .setTitle('PayShare - Administrative API')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+    .setTitle('PayShare - Administrative API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
   const document = SwaggerModule.createDocument(app, config);
 

@@ -10,22 +10,22 @@ import { ConfigModule } from "@nestjs/config";
     ConfigModule,
 
     PassportModule.register({
-      defaultStrategy: 'jwt'
+      defaultStrategy: "jwt",
     }),
 
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       signOptions: {
-        expiresIn: Number(process.env.JWT_EXPIRES_IN)
-      }
-    })  
+        expiresIn: Number(process.env.JWT_EXPIRES_IN),
+      },
+    }),
   ],
   providers: [
     JwtStrategy,
-    JwtAuthGuard
+    JwtAuthGuard,
   ],
   exports: [
     JwtAuthGuard,
-  ]
+  ],
 })
-export class AuthModule{}
+export class AuthModule {}

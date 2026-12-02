@@ -50,8 +50,6 @@ CREATE TABLE user_teams (
     user_id INTEGER NOT NULL,
     team_id INTEGER NOT NULL,
 
-    slug VARCHAR(100) NOT NULL,
-
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     deactivated_at TIMESTAMPTZ,
 
@@ -66,10 +64,7 @@ CREATE TABLE user_teams (
     CONSTRAINT fk_user_teams_team
         FOREIGN KEY (team_id)
         REFERENCES team(id)
-        ON DELETE CASCADE,
-
-    CONSTRAINT uq_user_teams_slug
-        UNIQUE (slug)
+        ON DELETE CASCADE
 );
 
 
