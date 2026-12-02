@@ -20,9 +20,6 @@ export class UserTeamEntity {
   @PrimaryColumn({ name: 'team_id', type: 'integer' })
   teamId: number;
 
-  @Column({ type: 'varchar', length: 100, unique: true })
-  slug: string;
-
   @Column({
     name: 'is_admin',
     type: 'boolean',

@@ -21,7 +21,14 @@ export class SwaggerConfig {
       .setTitle(options.title)
       .setDescription(options.description)
       .setVersion(options.version ?? '1.0.0')
-      .addBearerAuth()
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+        },
+        'access-token',
+      )
       .build();
 
     const document = SwaggerModule.createDocument(

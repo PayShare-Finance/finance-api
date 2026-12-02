@@ -29,7 +29,7 @@ export class AuthenticateUserService{
       id: user.id,
       name: user.name,
       slug: user.slug,
-      mail: user.mail
+      mail: user.mail,
     }
 
     const [accessToken, refreshToken] = await Promise.all([

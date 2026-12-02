@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { USER_REPOSITORY, UserRepository } from './repositories';
+import { TEAM_REPOSITORY, TeamRepository, USER_REPOSITORY, UserRepository } from './repositories';
 import {
   UserEntity,
   TeamEntity,
@@ -15,6 +15,10 @@ const repositories = [
     provide: USER_REPOSITORY, 
     useExisting: UserRepository,
   },
+  {
+    provide: TEAM_REPOSITORY,
+    useExisting: TeamRepository,
+  }
 ];
 
 @Module({
@@ -52,8 +56,6 @@ const repositories = [
     ...repositories.map(repository => repository.useExisting),
     ...repositories
   ],
-  exports: [
-    USER_REPOSITORY
-  ],
+  exports: repositories.map(repository => repository.provide)
 })
 export class PostgresModule {}

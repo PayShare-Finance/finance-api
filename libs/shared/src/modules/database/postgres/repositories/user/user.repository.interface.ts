@@ -12,5 +12,8 @@ export interface IUserRepository{
   findByIdWithRefreshToken(
     userId: number,
   ): Promise<UserEntity | null>;
+  findById(
+    userId: number,
+  ): Promise<UserEntity | null>;
 }
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
