@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpStatus, UseGuards } from "@nestjs/common";
 import { GetMyProfileService } from "../services";
 import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from "libs/shared/src";
 import { GetMyProfileOutputDTO } from "../dto";
@@ -13,7 +13,8 @@ export class GetMyProfileController{
   ){}
 
   @Get()
-  @ApiOperation({ summary: "Retorna informações do meu perfil de usuário "})
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Retorna informações do meu perfil de usuário", tags: ["Perfil"]})
   public async handle(
     @CurrentUser()
     { id }: AuthenticatedUser
