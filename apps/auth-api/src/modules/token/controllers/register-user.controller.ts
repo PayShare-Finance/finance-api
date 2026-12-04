@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { RegisterUserService } from "../services";
 import { RegisterUserOutputDTO, RegisterUserRequestDTO } from "../dto";
 
@@ -9,6 +9,7 @@ export class RegisterUserController{
   ){}
 
   @Post()
+  @HttpCode(HttpStatus.CREATED)
   public async handle(
     @Body()
     input: RegisterUserRequestDTO

@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { TEAM_REPOSITORY, TeamRepository, USER_REPOSITORY, UserRepository } from './repositories';
+import { 
+  TEAM_REPOSITORY, 
+  TeamRepository, 
+  USER_REPOSITORY, 
+  UserRepository 
+} from './repositories';
 import {
   UserEntity,
   TeamEntity,
