@@ -36,3 +36,6 @@ PasswordCodesSchema.index(
     },
   },
 );
+PasswordCodesSchema.index(
+  { userId: 1 }
+)

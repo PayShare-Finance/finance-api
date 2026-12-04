@@ -5,6 +5,7 @@ import { PasswordCodes } from "../../schemas";
 import { Model } from "mongoose";
 import { CreatePasswordCodeInputDTO, CreatePasswordCodeOutputDTO, FindCodeByUserIdOutputDTO, UpdateCodeMailedOutputDTO } from "./dto";
 import { PasswordCodesStatusEnum } from "libs/shared/src/enums";
+import { CODE_VALIDITY } from "libs/shared/src/constants";
 
 @Injectable()
 export class PasswordCodesRepository
@@ -41,7 +42,7 @@ implements IPasswordCodesRepository{
   public async updatedCodeMailed(
     userId: number,
   ): Promise<UpdateCodeMailedOutputDTO> {
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + CODE_VALIDITY);
 
     await this.passwordCodesModel.updateOne(
       { userId },

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { MailQueueService, MailService } from "./services";
+import { MailQueueService, MailService, RetryFailedMailJobsService } from "./services";
 import { BullModule } from "@nestjs/bullmq";
 import { MongoModule } from "libs/shared/src/modules/database/mongo";
 import { MailProcessor } from "./processors";
@@ -18,6 +18,7 @@ import { Logger } from "@nestjs/common";
   providers: [
     MailService,
     MailQueueService,
+    RetryFailedMailJobsService,
     MailProcessor,
     Logger,
   ],
