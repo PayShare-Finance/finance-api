@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { SendCodeService } from "./services";
-import { SendCodeController } from "./controllers";
-import { MailModule, MongoModule, PostgresModule } from "libs/shared/src";
+import { MailModule, MongoModule, PasswordService, PostgresModule } from "libs/shared/src";
+import { SendNewPasswordService } from "./services";
+import { SendNewPasswordController } from "./controllers";
 
 @Module({
   imports: [
@@ -10,10 +10,11 @@ import { MailModule, MongoModule, PostgresModule } from "libs/shared/src";
     MailModule,
   ],
   providers: [
-    SendCodeService,
+    SendNewPasswordService,
+    PasswordService,
   ],
   controllers: [
-    SendCodeController,
+    SendNewPasswordController,
   ]
 })
 export class ResetPasswordModule{}

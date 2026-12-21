@@ -6,6 +6,7 @@ import { MongoModule } from "libs/shared/src/modules/database/mongo";
 import { MailProcessor } from "./processors";
 import { BULL_MAIL_QUEUE } from "../../constants";
 import { Logger } from "@nestjs/common";
+import { PasswordService } from "../auth";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { Logger } from "@nestjs/common";
     RetryFailedMailJobsService,
     MailProcessor,
     Logger,
+    PasswordService,
   ],
   exports: [
     MailQueueService

@@ -1,26 +1,20 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose"
-import { 
-  PASSWORD_CODES_REPOSITORY, 
-  PasswordCodesRepository 
-} from "./repositories";
-import { 
-  PasswordCodes, 
-  PasswordCodesSchema 
-} from "./schemas";
+import { ResetPassword, ResetPasswordSchema } from "./schemas";
+import { RESET_PASSWORD_REPOSITORY, ResetPasswordRepository } from "./repositories";
 
 const repositories = [
   {
-    provide: PASSWORD_CODES_REPOSITORY,
-    useExisting: PasswordCodesRepository
+    provide: RESET_PASSWORD_REPOSITORY,
+    useExisting: ResetPasswordRepository,
   }
 ];
 
 const schemas = [
   {
-    name: PasswordCodes.name,
-    schema: PasswordCodesSchema
+    name: ResetPassword.name,
+    schema: ResetPasswordSchema
   }
 ]
 

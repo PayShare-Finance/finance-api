@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { IsNull, Repository } from "typeorm";
 import { UserEntity } from "../../entities";
 import { IUserRepository } from "./user.repository.interface";
-import { CreateUserInputDTO, CreateUserOutputDTO } from "./dto";
+import { CreateUserInputDTO, CreateUserOutputDTO, ResetNextLoginInputDTO, ResetNextLoginOutputDTO } from "./dto";
 import { InjectRepository } from "@nestjs/typeorm";
 
 @Injectable()
@@ -38,7 +38,6 @@ implements IUserRepository{
     password,
     pixKey,
   }: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
-
     const user = this.repository.create({
       name,
       slug,
@@ -80,10 +79,29 @@ implements IUserRepository{
   }
 
   async findById(id: number): Promise<UserEntity | null> {
-    return this.repository.findOne({
+    return await this.repository.findOne({
       where: {
         id
       }
     });
+  }
+
+  async resetNextLogin({
+    userId,
+    passwordHash
+  }: ResetNextLoginInputDTO): Promise<ResetNextLoginOutputDTO> {
+    const user = await this.findById(userId);
+
+    if (!user) throw new NotFoundException("Usuário não encontrado");
+
+    user.resetNextLogin = true;
+    user.password = passwordHash;
+
+    await this.repository.save(user);
+
+    return {
+      ...user,
+      userId
+    };
   }
 }

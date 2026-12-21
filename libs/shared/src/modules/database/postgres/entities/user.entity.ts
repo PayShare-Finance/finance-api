@@ -28,6 +28,9 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 255 })
   password: string;
 
+  @Column({ name: 'reset_next_login', type: 'boolean' })
+  resetNextLogin: boolean;
+
   @Column({ name: "pix_key", type: 'varchar', length: 255, nullable: true })
   pixKey: string | null;
 

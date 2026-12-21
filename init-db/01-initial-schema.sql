@@ -16,6 +16,7 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     pix_key VARCHAR(255),
     refresh_token_hash VARCHAR(255),
+    reset_next_login BOOLEAN DEFAULT(false),
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

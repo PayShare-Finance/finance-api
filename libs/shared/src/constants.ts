@@ -6,6 +6,10 @@ export const BULL_MAIL_CONCURRENCY: number = 3;
 // Brevo's templates:
 export const BREVO_RESET_PASSWORD_TEMPLATE: number = 1;
 
-// Reset password's code params:
+// Code's params definition:
 export const CODE_VALIDITY: number = 10 * 60 * 1000
+export const CODE_LENGTH: number = 6;
 
+// Reset Password's params:
+export const NEW_PASSWORD_LENGTH: number = 12;
+export const NEW_PASSWORD_VALID_CHARACTERS: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
