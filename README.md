@@ -1,98 +1,149 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# PayShare Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Sobre o projeto
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+O **PayShare Backend** é a aplicação responsável pela lógica de negócio e pelo gerenciamento das operações da plataforma PayShare.
 
-## Description
+O projeto tem como objetivo simplificar a organização de trabalhos em grupo, permitindo o planejamento e a distribuição de demandas, além da organização de compras e pagamentos entre os integrantes.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+A aplicação disponibiliza os serviços necessários para o funcionamento da plataforma, incluindo comunicação com bancos de dados, processamento de tarefas assíncronas e envio de e-mails.
 
-## Project setup
+## Tecnologias utilizadas
 
-```bash
-$ npm install
-```
+| Tecnologia | Responsabilidade |
+|---|---|
+| NestJS | Framework para desenvolvimento da API e organização dos módulos da aplicação. |
+| TypeScript | Linguagem utilizada no desenvolvimento. |
+| PostgreSQL | Banco de dados relacional. |
+| MongoDB | Banco de dados não relacional. |
+| Redis | Armazenamento em memória e suporte ao processamento assíncrono. |
+| BullMQ | Gerenciamento e processamento de filas de tarefas. |
+| Brevo | Serviço de envio de e-mails. |
+| Swagger | Documentação e exploração dos endpoints da API. |
+| Docker | Containerização dos serviços necessários para execução local. |
 
-## Compile and run the project
+## Pré-requisitos
 
-```bash
-# development
-$ npm run start
+Antes de iniciar a aplicação, certifique-se de possuir as seguintes ferramentas instaladas:
 
-# watch mode
-$ npm run start:dev
+- **Node.js:** 24.15.x
+- **npm:** 11.12.x
+- **Docker:** versão compatível com o Docker Compose utilizado pelo projeto.
+- **Docker Compose:** disponível por meio do Docker Compose Plugin.
 
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+Para verificar as versões instaladas:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+node --version
+npm --version
+docker --version
+docker compose version
 ```
 
-## Deployment
+## Configuração do ambiente
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Antes de executar a aplicação, é necessário configurar as variáveis de ambiente.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+1. Localize o arquivo `.env.example` na raiz do projeto.
+2. Crie uma cópia do arquivo.
+3. Renomeie a cópia para `.env`.
+4. Preencha as variáveis com os valores correspondentes ao seu ambiente.
+
+Não compartilhe o arquivo `.env` nem adicione credenciais ou informações sensíveis ao controle de versão.
+
+## Instalação das dependências
+
+Na raiz do projeto, execute:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm i
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Esse comando instala as dependências necessárias para execução da aplicação.
 
-## Resources
+## Inicialização dos serviços externos
 
-Check out a few resources that may come in handy when working with NestJS:
+O projeto utiliza serviços que precisam estar disponíveis durante sua execução.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Para inicializar os containers definidos no Docker Compose, execute:
 
-## Support
+```bash
+docker compose up -d
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Para verificar o estado dos containers:
 
-## Stay in touch
+```bash
+docker compose ps
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Execução da aplicação
 
-## License
+Após configurar o ambiente, instalar as dependências e inicializar os serviços externos, execute:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+npm run start:dev:all
+```
+
+Esse comando inicia os serviços da aplicação em modo de desenvolvimento.
+
+## Documentação da API
+
+A documentação dos endpoints está disponível por meio do Swagger.
+
+Com a aplicação em execução, acesse:
+
+**http://localhost:3000/api/docs**
+
+A interface permite consultar os endpoints disponíveis, visualizar parâmetros, compreender os contratos das requisições e executar chamadas à API.
+
+## Encerramento dos serviços
+
+Para interromper e remover os containers iniciados pelo Docker Compose:
+
+```bash
+docker compose down
+```
+
+Esse comando não remove os volumes persistentes por padrão, use a flag `-d` ao final.
+
+## Estrutura do projeto
+
+```
+finance-api/
+├── apps/
+│   ├── administrative-api/
+│   ├── auth-api/
+│   ├── docs-api/
+│   └── finance-api/
+│
+├── libs/
+│   └── shared/
+│       └── src/
+│           ├── decorators/
+│           ├── enums/
+│           ├── helpers/
+│           ├── interfaces/
+│           ├── modules/
+│           │   ├── auth/
+│           │   ├── cache/
+│           │   ├── database/
+│           │   └── mail/
+│           ├── swagger/
+│           ├── constants.ts
+│           └── index.ts
+│
+├── init-db/
+├── .env.example
+└── package.json
+```
+
+## Solução de problemas
+
+Caso encontre problemas durante a execução, verifique:
+
+- Se as versões do Node.js e npm são compatíveis com as especificadas.
+- Se os containers foram inicializados corretamente.
+- Se as variáveis de ambiente estão configuradas.
+- Se as portas necessárias estão disponíveis.
+- Se os serviços externos estão acessíveis pela aplicação.
