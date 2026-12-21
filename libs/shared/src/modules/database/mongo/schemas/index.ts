@@ -1,1 +1,1 @@
-export * from "./password-codes.schema";
+export * from "./reset-password.schema";

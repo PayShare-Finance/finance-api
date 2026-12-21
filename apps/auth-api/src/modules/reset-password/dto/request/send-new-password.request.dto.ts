@@ -2,7 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsEmail, IsNotEmpty } from "class-validator";
 
-export class SendCodeRequestDTO{
+export class SendNewPasswordRequestDTO{
   @ApiProperty({
     description: "O e-mail do usuário a recuperar a senha",
     example: "joao@email.com"

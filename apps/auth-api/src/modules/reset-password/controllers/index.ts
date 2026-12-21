@@ -1,1 +1,1 @@
-export * from "./send-code.controller";
+export * from "./send-new-password.controller";

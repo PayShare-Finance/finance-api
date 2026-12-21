@@ -1,3 +1,9 @@
+import { randomInt } from "crypto";
+import { CODE_LENGTH } from "../constants";
+
 export function generateCode(): number{
-  return Math.floor(Math.random() * (999999 - 0 + 1));
+  return randomInt(
+    10 ** (CODE_LENGTH - 1),
+    10 ** CODE_LENGTH,
+  );
 }

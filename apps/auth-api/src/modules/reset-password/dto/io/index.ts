@@ -1,1 +1,1 @@
-export * from "./send-code.input.dto";
+export * from "./send-new-password.input.dto";

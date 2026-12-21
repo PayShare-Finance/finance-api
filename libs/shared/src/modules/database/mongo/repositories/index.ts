@@ -1,1 +1,1 @@
-export * from "./password-codes";
+export * from './reset-password';

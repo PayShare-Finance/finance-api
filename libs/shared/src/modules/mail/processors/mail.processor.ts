@@ -1,7 +1,5 @@
-
 import {
   Logger,
-  Inject,
 } from "@nestjs/common";
 
 import {
@@ -18,11 +16,6 @@ import {
   BULL_MAIL_TEMPLATE_JOB,
 } from "libs/shared/src/constants";
 
-import {
-  type IPasswordCodesRepository,
-  PASSWORD_CODES_REPOSITORY,
-} from "libs/shared/src/modules/database/mongo";
-
 import { MailService } from "../services";
 import { SendMailWithTemplateInputDTO } from "../dto";
 
@@ -32,10 +25,6 @@ import { SendMailWithTemplateInputDTO } from "../dto";
 export class MailProcessor extends WorkerHost {
   constructor(
     private readonly mailService: MailService,
-
-    @Inject(PASSWORD_CODES_REPOSITORY)
-    private readonly passwordCodesRepository: IPasswordCodesRepository,
-
     private readonly logger: Logger
   ) {
     super();
@@ -81,17 +70,15 @@ export class MailProcessor extends WorkerHost {
 
     switch (job.name) {
       case BULL_MAIL_TEMPLATE_JOB:
-        await this.mailService.sendMailWithTemplate(job.data);
-
-      await this.passwordCodesRepository.updatedCodeMailed(
-        job.data.userId,
-      );
-
-      this.logger.log(`E-mail processado: ${job.id}`);
-      break;
+        await this.mailService.sendMailWithTemplate(
+          job.data,
+        )
+        break;
 
       default:
         throw new Error(`Job desconhecido: ${job.name}`);
     }
+
+    this.logger.log(`E-mail processado: ${job.id}`);
   }
 }

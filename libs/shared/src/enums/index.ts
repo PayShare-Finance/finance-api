@@ -1,1 +1,1 @@
-export * from "./password-codes-status.enum";
+export * from "./mail-status.enum";

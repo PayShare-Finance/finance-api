@@ -1,1 +1,1 @@
-export * from "./send-code.service";
+export * from "./send-new-password.service";

@@ -1,5 +1,5 @@
 import { UserEntity } from "../../entities";
-import { CreateUserInputDTO, CreateUserOutputDTO } from "./dto";
+import { CreateUserInputDTO, CreateUserOutputDTO, ResetNextLoginInputDTO, ResetNextLoginOutputDTO } from "./dto";
 
 export interface IUserRepository{
   findByMail(mail: string): Promise<UserEntity | null>;
@@ -15,5 +15,8 @@ export interface IUserRepository{
   findById(
     userId: number,
   ): Promise<UserEntity | null>;
+  resetNextLogin(
+    params: ResetNextLoginInputDTO
+  ): Promise<ResetNextLoginOutputDTO>;
 }
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
