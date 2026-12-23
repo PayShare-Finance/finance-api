@@ -1,11 +1,14 @@
 import { Controller, Get, HttpCode, HttpStatus, UseGuards } from "@nestjs/common";
 import { GetMyProfileService } from "../services";
-import { type AuthenticatedUser, CurrentUser, JwtAuthGuard } from "libs/shared/src";
+import { type AuthenticatedUser, CurrentUser, JwtAuthGuard, PasswordChangeRequiredGuard } from "libs/shared/src";
 import { GetMyProfileOutputDTO } from "../dto";
 import { ApiBearerAuth, ApiOperation } from "@nestjs/swagger";
 
 @Controller()
-@UseGuards(JwtAuthGuard)
+@UseGuards(
+  JwtAuthGuard,
+  PasswordChangeRequiredGuard
+)
 @ApiBearerAuth("bearer")
 export class GetMyProfileController{
   constructor(
