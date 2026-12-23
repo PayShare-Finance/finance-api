@@ -13,3 +13,4 @@ export const CODE_LENGTH: number = 6;
 // Reset Password's params:
 export const NEW_PASSWORD_LENGTH: number = 12;
 export const NEW_PASSWORD_VALID_CHARACTERS: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+export const PASSWORD_HISTORY_LENGTH: number = 5;
