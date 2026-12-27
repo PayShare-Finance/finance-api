@@ -1,6 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsNotEmpty, IsString, Matches } from "class-validator";
+import { REGEX_PASSWORD } from "libs/shared/src";
 
 export class ChangePasswordRequestDTO{
   @ApiProperty({
@@ -12,6 +13,7 @@ export class ChangePasswordRequestDTO{
       ? value.trim()
       : value
   )
+  @Matches(REGEX_PASSWORD)
   @IsNotEmpty()
   @IsString()
   password: string;

@@ -14,3 +14,7 @@ export const CODE_LENGTH: number = 6;
 export const NEW_PASSWORD_LENGTH: number = 12;
 export const NEW_PASSWORD_VALID_CHARACTERS: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 export const PASSWORD_HISTORY_LENGTH: number = 5;
+
+
+// Regex's patterns:
+export const REGEX_PASSWORD: RegExp = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,28}$/;
