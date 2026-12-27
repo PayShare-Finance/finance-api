@@ -1,4 +1,4 @@
-import { UserEntity } from "../../../entities";
+import { UserEntity } from '../../../entities';
 
 export type UpdateUserInputDTO = {
   userId: number;
@@ -9,4 +9,4 @@ export type UpdateUserInputDTO = {
   pixKey?: string;
   resetNextLogin?: boolean;
   oldUser?: UserEntity;
-}
+};

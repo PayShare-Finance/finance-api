@@ -1,22 +1,25 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
-import { MongooseModule } from "@nestjs/mongoose"
-import { PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository } from "./repositories";
-import { PasswordHistory, PasswordHistorySchema } from "./schemas";
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import {
+  PASSWORD_HISTORY_REPOSITORY,
+  PasswordHistoryRepository,
+} from './repositories';
+import { PasswordHistory, PasswordHistorySchema } from './schemas';
 
 const repositories = [
   {
     provide: PASSWORD_HISTORY_REPOSITORY,
     useExisting: PasswordHistoryRepository,
-  }
+  },
 ];
 
 const schemas = [
   {
     name: PasswordHistory.name,
-    schema: PasswordHistorySchema
-  }
-]
+    schema: PasswordHistorySchema,
+  },
+];
 
 @Module({
   imports: [
@@ -39,22 +42,20 @@ const schemas = [
             'MONGODB_DATABASE não está definida nas variáveis de ambiente',
           );
         }
-        
+
         return {
           uri,
           dbName,
-        }
-      }
+        };
+      },
     }),
 
-    MongooseModule.forFeature(
-      schemas
-    )
+    MongooseModule.forFeature(schemas),
   ],
   providers: [
     ...repositories.map((repository) => repository.useExisting),
-    ...repositories
+    ...repositories,
   ],
-  exports: repositories.map((repository) => repository.provide)
+  exports: repositories.map((repository) => repository.provide),
 })
-export class MongoModule{}
+export class MongoModule {}

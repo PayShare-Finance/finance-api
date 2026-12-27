@@ -15,10 +15,10 @@ async function bootstrap() {
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
-    })
+    }),
   );
 
-  app.setGlobalPrefix("/api/auth")
+  app.setGlobalPrefix('/api/auth');
 
   const config = new DocumentBuilder()
     .setTitle('PayShare - Auth API')
@@ -35,4 +35,7 @@ async function bootstrap() {
 
   await app.listen(process.env.AUTH_API_PORT ?? 3001);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

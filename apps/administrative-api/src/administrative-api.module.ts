@@ -7,17 +7,17 @@ import { RouterModule } from '@nestjs/core';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true
+      isGlobal: true,
     }),
     PostgresModule,
     TeamsModule,
 
     RouterModule.register([
       {
-        path: "/teams",
-        module: TeamsModule
-      }
-    ])
+        path: '/teams',
+        module: TeamsModule,
+      },
+    ]),
   ],
 })
 export class AdministrativeApiModule {}

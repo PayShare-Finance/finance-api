@@ -12,31 +12,24 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
 
   constructor() {
-    this.client = new Redis(
-      process.env.REDIS_URL ?? 'redis://localhost:6379',
-      {
-        enableOfflineQueue: false,
+    this.client = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
+      enableOfflineQueue: false,
 
-        db: Number(
-          process.env.REDIS_CACHE_DATABASE ?? '0',
-        ),
+      db: Number(process.env.REDIS_CACHE_DATABASE ?? '0'),
 
-        retryStrategy(times) {
-          if (times >= 20) {
-            return null;
-          }
+      retryStrategy(times) {
+        if (times >= 20) {
+          return null;
+        }
 
-          return Math.min(times * 100, 2000);
-        },
+        return Math.min(times * 100, 2000);
       },
-    );
+    });
   }
 
   onModuleInit() {
     this.client.on('error', (error: Error) => {
-      this.logger.error(
-        `Erro no Redis: ${error.message}`,
-      );
+      this.logger.error(`Erro no Redis: ${error.message}`);
     });
 
     this.client.on('connect', () => {
@@ -59,7 +52,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy() {
     await this.client.quit();
   }
- 
+
   getClient(): Redis {
     return this.client;
   }

@@ -1,13 +1,18 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { IsNull, Repository } from "typeorm";
-import { UserEntity } from "../../entities";
-import { IUserRepository } from "./user.repository.interface";
-import { CreateUserInputDTO, CreateUserOutputDTO, ResetNextLoginInputDTO, ResetNextLoginOutputDTO, UpdateUserInputDTO } from "./dto";
-import { InjectRepository } from "@nestjs/typeorm";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { IsNull, Repository } from 'typeorm';
+import { UserEntity } from '../../entities';
+import { IUserRepository } from './user.repository.interface';
+import {
+  CreateUserInputDTO,
+  CreateUserOutputDTO,
+  ResetNextLoginInputDTO,
+  ResetNextLoginOutputDTO,
+  UpdateUserInputDTO,
+} from './dto';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
-export class UserRepository
-implements IUserRepository{
+export class UserRepository implements IUserRepository {
   constructor(
     @InjectRepository(UserEntity)
     private readonly repository: Repository<UserEntity>,
@@ -16,8 +21,8 @@ implements IUserRepository{
   async findByMail(mail: string): Promise<UserEntity | null> {
     return this.repository.findOne({
       where: {
-        mail
-      }
+        mail,
+      },
     });
   }
 
@@ -25,11 +30,10 @@ implements IUserRepository{
     return this.repository.findOne({
       where: {
         mail,
-        deactivatedAt: IsNull() 
-      }
+        deactivatedAt: IsNull(),
+      },
     });
   }
-
 
   async createUser({
     name,
@@ -61,38 +65,33 @@ implements IUserRepository{
     userId: number,
     refreshTokenHash: string | null,
   ): Promise<void> {
-    await this.repository.update(
-      userId,
-      { refreshTokenHash },
-    );
+    await this.repository.update(userId, { refreshTokenHash });
   }
 
-  async findByIdWithRefreshToken(
-    userId: number,
-  ): Promise<UserEntity | null> {
+  async findByIdWithRefreshToken(userId: number): Promise<UserEntity | null> {
     return this.repository
-    .createQueryBuilder("user")
-    .addSelect("user.refreshTokenHash")
-    .where("user.id = :userId", { userId })
-    .andWhere("user.deactivatedAt IS NULL")
-    .getOne();
+      .createQueryBuilder('user')
+      .addSelect('user.refreshTokenHash')
+      .where('user.id = :userId', { userId })
+      .andWhere('user.deactivatedAt IS NULL')
+      .getOne();
   }
 
   async findById(id: number): Promise<UserEntity | null> {
     return await this.repository.findOne({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
 
   async resetNextLogin({
     userId,
-    passwordHash
+    passwordHash,
   }: ResetNextLoginInputDTO): Promise<ResetNextLoginOutputDTO> {
     const user = await this.findById(userId);
 
-    if (!user) throw new NotFoundException("Usuário não encontrado");
+    if (!user) throw new NotFoundException('Usuário não encontrado');
 
     user.resetNextLogin = true;
     user.password = passwordHash;
@@ -101,7 +100,7 @@ implements IUserRepository{
 
     return {
       ...user,
-      userId
+      userId,
     };
   }
 
@@ -113,13 +112,13 @@ implements IUserRepository{
     passwordHash,
     pixKey,
     resetNextLogin,
-    oldUser
+    oldUser,
   }: UpdateUserInputDTO): Promise<UserEntity> {
-    const user: UserEntity | null = oldUser 
-      ? oldUser 
+    const user: UserEntity | null = oldUser
+      ? oldUser
       : await this.findById(userId);
 
-    if (!user) throw new NotFoundException("Usuário não encontrado.");
+    if (!user) throw new NotFoundException('Usuário não encontrado.');
 
     if (name) user.name = name;
     if (slug) user.slug = slug;

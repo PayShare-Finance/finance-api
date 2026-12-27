@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -31,7 +30,7 @@ export class UserEntity {
   @Column({ name: 'reset_next_login', type: 'boolean' })
   resetNextLogin: boolean;
 
-  @Column({ name: "pix_key", type: 'varchar', length: 255, nullable: true })
+  @Column({ name: 'pix_key', type: 'varchar', length: 255, nullable: true })
   pixKey: string | null;
 
   @Column({
@@ -65,10 +64,6 @@ export class UserEntity {
   @OneToMany(() => UserTeamEntity, (userTeam) => userTeam.user)
   teams: UserTeamEntity[];
 
-  @OneToMany(
-    () => PurchasePaymentEntity,
-    (payment) => payment.user,
-  )
+  @OneToMany(() => PurchasePaymentEntity, (payment) => payment.user)
   payments: PurchasePaymentEntity[];
 }
-

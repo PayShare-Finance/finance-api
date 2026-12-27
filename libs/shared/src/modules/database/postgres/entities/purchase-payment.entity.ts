@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryColumn,
@@ -58,14 +57,9 @@ export class PurchasePaymentEntity {
   @JoinColumn({ name: 'user_id' })
   user: UserEntity;
 
-  @ManyToOne(
-    () => PurchaseEntity,
-    (purchase) => purchase.payments,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => PurchaseEntity, (purchase) => purchase.payments, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'purchase_id' })
   purchase: PurchaseEntity;
 }
-

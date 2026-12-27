@@ -1,6 +1,6 @@
 export type RegisterUserInputDTO = {
-  name: string,
-  mail: string,
-  password: string,
-  pixKey: string
-}
+  name: string;
+  mail: string;
+  password: string;
+  pixKey: string;
+};

@@ -9,7 +9,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true
+      isGlobal: true,
     }),
     ScheduleModule.forRoot(),
     BullModule.forRootAsync({
@@ -17,9 +17,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 
       useFactory: (configService: ConfigService) => ({
         connection: {
-          url: configService.get<string>("REDIS_URL"),
-          db: Number(configService.get<number>("REDIS_QUEUE_DATABASE"))
-        }
+          url: configService.get<string>('REDIS_URL'),
+          db: Number(configService.get<number>('REDIS_QUEUE_DATABASE')),
+        },
       }),
     }),
     PostgresModule,
@@ -29,14 +29,14 @@ import { ScheduleModule } from '@nestjs/schedule';
 
     RouterModule.register([
       {
-        path: "/profile",
+        path: '/profile',
         module: ProfileModule,
       },
       {
-        path: "/reset-password",
+        path: '/reset-password',
         module: ResetPasswordModule,
-      }
-    ])
+      },
+    ]),
   ],
 })
 export class AuthApiModule {}

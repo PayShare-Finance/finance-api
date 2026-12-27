@@ -7,9 +7,7 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Finance API Documentation')
-    .setDescription(
-      'Documentação unificada das APIs do Finance.',
-    )
+    .setDescription('Documentação unificada das APIs do Finance.')
     .setVersion('1.0.0')
     .build();
 
@@ -37,4 +35,7 @@ async function bootstrap() {
 
   await app.listen(process.env.DOCS_API_PORT ?? 3000);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

@@ -1,8 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import {
-  DocumentBuilder,
-  SwaggerModule,
-} from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export interface SwaggerOptions {
   title: string;
@@ -13,10 +10,7 @@ export interface SwaggerOptions {
 }
 
 export class SwaggerConfig {
-  static setup(
-    app: INestApplication,
-    options: SwaggerOptions,
-  ): void {
+  static setup(app: INestApplication, options: SwaggerOptions): void {
     const config = new DocumentBuilder()
       .setTitle(options.title)
       .setDescription(options.description)
@@ -31,19 +25,11 @@ export class SwaggerConfig {
       )
       .build();
 
-    const document = SwaggerModule.createDocument(
-      app,
-      config,
-    );
+    const document = SwaggerModule.createDocument(app, config);
 
-    SwaggerModule.setup(
-      'docs',
-      app,
-      document,
-      {
-        ui: false,
-        jsonDocumentUrl: options.jsonPath ?? 'openapi.json',
-      },
-    );
+    SwaggerModule.setup('docs', app, document, {
+      ui: false,
+      jsonDocumentUrl: options.jsonPath ?? 'openapi.json',
+    });
   }
 }

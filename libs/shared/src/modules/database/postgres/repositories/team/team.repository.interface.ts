@@ -1,7 +1,7 @@
-import { TeamEntity } from "../../entities";
-import { CreateTeamInputDTO } from "./dto";
+import { TeamEntity } from '../../entities';
+import { CreateTeamInputDTO } from './dto';
 
-export interface ITeamRepository{
-  create(input: CreateTeamInputDTO): Promise<TeamEntity> 
+export interface ITeamRepository {
+  create(input: CreateTeamInputDTO): Promise<TeamEntity>;
 }
-export const TEAM_REPOSITORY = Symbol("TEAM_REPOSITORY");
+export const TEAM_REPOSITORY = Symbol('TEAM_REPOSITORY');

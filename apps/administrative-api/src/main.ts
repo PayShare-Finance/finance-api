@@ -15,10 +15,10 @@ async function bootstrap() {
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
-    })
+    }),
   );
 
-  app.setGlobalPrefix("/api/admin")
+  app.setGlobalPrefix('/api/admin');
 
   const config = new DocumentBuilder()
     .setTitle('PayShare - Administrative API')
@@ -32,7 +32,10 @@ async function bootstrap() {
     ui: false,
     jsonDocumentUrl: 'openapi.json',
   });
- 
+
   await app.listen(process.env.ADMINISTRATIVE_API_PORT ?? 3002);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

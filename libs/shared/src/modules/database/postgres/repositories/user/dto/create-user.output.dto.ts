@@ -4,4 +4,4 @@ export type CreateUserOutputDTO = {
   slug: string;
   mail: string;
   pixKey: string | null;
-}
+};

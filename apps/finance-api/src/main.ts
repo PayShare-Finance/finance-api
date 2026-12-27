@@ -10,10 +10,10 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-  .setTitle('PayShare - Finance API')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+    .setTitle('PayShare - Finance API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
   const document = SwaggerModule.createDocument(app, config);
 
@@ -24,4 +24,7 @@ async function bootstrap() {
 
   await app.listen(process.env.FINANCE_API_PORT ?? 3003);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

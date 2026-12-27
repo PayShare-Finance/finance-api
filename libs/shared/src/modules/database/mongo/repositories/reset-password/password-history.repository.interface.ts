@@ -1,12 +1,10 @@
-import { AddPasswordInputDTO, FindByUserIdOutputDTO } from "./dto";
+import { AddPasswordInputDTO, FindByUserIdOutputDTO } from './dto';
 
-export interface IPasswordHistoryRepository{
-  findByUserId(
-    userId: number 
-  ): Promise<FindByUserIdOutputDTO>;
-  addPassword(
-    input: AddPasswordInputDTO
-  ): Promise<void>
+export interface IPasswordHistoryRepository {
+  findByUserId(userId: number): Promise<FindByUserIdOutputDTO>;
+  addPassword(input: AddPasswordInputDTO): Promise<void>;
 }
 
-export const PASSWORD_HISTORY_REPOSITORY = Symbol("PASSWORD_HISTORY_REPOSITORY");
+export const PASSWORD_HISTORY_REPOSITORY = Symbol(
+  'PASSWORD_HISTORY_REPOSITORY',
+);

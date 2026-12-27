@@ -1,2 +1,2 @@
-export * from "./send-new-password.service";
-export * from "./change-password.service";
+export * from './send-new-password.service';
+export * from './change-password.service';

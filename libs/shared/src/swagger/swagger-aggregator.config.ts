@@ -14,34 +14,26 @@ export class SwaggerAggregatorConfig {
       .setVersion('1.0.0')
       .build();
 
-    const document = NestSwaggerModule.createDocument(
-      app,
-      config,
-    );
+    const document = NestSwaggerModule.createDocument(app, config);
 
-    NestSwaggerModule.setup(
-      'api/docs',
-      app,
-      document,
-      {
-        swaggerOptions: {
-          urls: [
-            {
-              name: 'Auth API',
-              url: 'http://localhost:3001/openapi.json',
-            },
-            {
-              name: 'Users API',
-              url: 'http://localhost:3002/openapi.json',
-            },
-            {
-              name: 'Payments API',
-              url: 'http://localhost:3003/openapi.json',
-            },
-          ],
-          urlsPrimaryName: 'Auth API',
-        },
+    NestSwaggerModule.setup('api/docs', app, document, {
+      swaggerOptions: {
+        urls: [
+          {
+            name: 'Auth API',
+            url: 'http://localhost:3001/openapi.json',
+          },
+          {
+            name: 'Users API',
+            url: 'http://localhost:3002/openapi.json',
+          },
+          {
+            name: 'Payments API',
+            url: 'http://localhost:3003/openapi.json',
+          },
+        ],
+        urlsPrimaryName: 'Auth API',
       },
-    );
+    });
   }
 }

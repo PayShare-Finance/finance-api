@@ -1,17 +1,24 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { generateCode, slugifyName, TEAM_REPOSITORY, TeamRepository } from "libs/shared/src";
-import { CreateTeamInputDTO, CreateTeamOutputDTO } from "../dto";
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  generateCode,
+  slugifyName,
+  TEAM_REPOSITORY,
+  TeamRepository,
+} from 'libs/shared/src';
+import { CreateTeamInputDTO, CreateTeamOutputDTO } from '../dto';
 
 @Injectable()
-export class CreateTeamService{
+export class CreateTeamService {
   constructor(
     @Inject(TEAM_REPOSITORY)
-    private readonly teamRepository: TeamRepository
-  ){}
-  
-  public async execute(
-    { name, description, creatorId }: CreateTeamInputDTO
-  ): Promise<CreateTeamOutputDTO>{
+    private readonly teamRepository: TeamRepository,
+  ) {}
+
+  public async execute({
+    name,
+    description,
+    creatorId,
+  }: CreateTeamInputDTO): Promise<CreateTeamOutputDTO> {
     const slug = slugifyName(name);
 
     const team = await this.teamRepository.create({
@@ -19,7 +26,7 @@ export class CreateTeamService{
       slug,
       description,
       code: generateCode().toString(),
-      creatorId
+      creatorId,
     });
 
     return {
@@ -29,7 +36,7 @@ export class CreateTeamService{
       description: team.description,
       code: team.code,
       createdAt: team.createdAt,
-      updatedAt: team.updatedAt
-    }
+      updatedAt: team.updatedAt,
+    };
   }
 }
