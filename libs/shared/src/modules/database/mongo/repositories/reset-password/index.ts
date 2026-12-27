@@ -1,3 +1,3 @@
 export * from "./dto";
-export * from "./reset-password.repository";
-export * from './reset-password.repository.interface';
+export * from './password-history.repository';
+export * from "./password-history.repository.interface";

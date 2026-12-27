@@ -3,7 +3,7 @@ import { ApiOperation } from "@nestjs/swagger";
 import { SendNewPasswordRequestDTO } from "../dto";
 import { SendNewPasswordService } from "../services";
 
-@Controller()
+@Controller("/send-new")
 export class SendNewPasswordController{
   constructor(
     private readonly service: SendNewPasswordService,
@@ -14,7 +14,7 @@ export class SendNewPasswordController{
   @ApiOperation({ summary: "Rota para enviar nova senha", tags: ["Recuperação de senha"]})
   public async handle(
     @Body()
-    input: SendNewPasswordRequestDTO
+    input: SendNewPasswordRequestDTO,
   ): Promise<void>{
     await this.service.execute(input);
   }
