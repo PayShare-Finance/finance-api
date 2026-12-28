@@ -2,9 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { AdministrativeApiModule } from './administrative-api.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AdministrativeApiModule);
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AdministrativeApiModule,
+  );
 
   app.enableCors({
     origin: 'http://localhost:3000',

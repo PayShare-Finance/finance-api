@@ -1,9 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { DocsApiModule } from './docs-api.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
 
 async function bootstrap() {
-  const app = await NestFactory.create(DocsApiModule);
+  const app = await NestFactory.create<NestFastifyApplication>(DocsApiModule);
 
   const config = new DocumentBuilder()
     .setTitle('Finance API Documentation')

@@ -35,20 +35,8 @@ export class UserRepository implements IUserRepository {
     });
   }
 
-  async createUser({
-    name,
-    slug,
-    mail,
-    password,
-    pixKey,
-  }: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
-    const user = this.repository.create({
-      name,
-      slug,
-      mail,
-      password,
-      pixKey,
-    });
+  async createUser(data: CreateUserInputDTO): Promise<CreateUserOutputDTO> {
+    const user = this.repository.create(data);
 
     const savedUser = await this.repository.save(user);
 
@@ -57,7 +45,7 @@ export class UserRepository implements IUserRepository {
       name: savedUser.name,
       slug: savedUser.slug,
       mail: savedUser.mail,
-      pixKey: savedUser.pixKey,
+      pixKey: savedUser.pixKey ?? undefined,
     };
   }
 
