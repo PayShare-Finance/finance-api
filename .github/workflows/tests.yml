@@ -1,0 +1,77 @@
+name: Tests and Code Quality
+
+on:
+  push:
+    branches:
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - staging
+      - develop
+
+jobs:
+  quality-and-test:
+    name: Code Quality and Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16.10
+        env:
+          POSTGRES_USER: sa
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: dbFinance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sa -d dbFinance"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: sa
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: dbFinance
+      JWT_SECRET: senha-super-secreta-0001
+      JWT_EXPIRES_IN: 86400
+      JWT_REFRESH_SECRET: refresh_secret
+      JWT_REFRESH_EXPIRES_IN: 7d
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize PostgreSQL schema
+        run: |
+          docker run --rm --network host \
+            -e PGPASSWORD=password \
+            -v "${{ github.workspace }}/init-db:/init-db:ro" \
+            postgres:16.10 \
+            psql -h localhost -U sa -d dbFinance -f /init-db/01-initial-schema.sql
+
+      - name: Check ESLint
+        run: npm run lint
+
+      - name: Check Prettier
+        run: npm run format:check
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+      - name: Run tests with coverage
+        run: npm run test:coverage

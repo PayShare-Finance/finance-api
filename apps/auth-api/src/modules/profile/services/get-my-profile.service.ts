@@ -1,20 +1,20 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { USER_REPOSITORY, type IUserRepository } from "libs/shared/src";
-import { GetMyProfileInputDTO, GetMyProfileOutputDTO } from "../dto";
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { USER_REPOSITORY, type IUserRepository } from 'libs/shared/src';
+import { GetMyProfileInputDTO, GetMyProfileOutputDTO } from '../dto';
 
 @Injectable()
-export class GetMyProfileService{
+export class GetMyProfileService {
   constructor(
     @Inject(USER_REPOSITORY)
-    private readonly repository: IUserRepository 
-  ){}
+    private readonly repository: IUserRepository,
+  ) {}
 
-  public async execute(
-    { id }: GetMyProfileInputDTO
-  ): Promise<GetMyProfileOutputDTO>{
+  public async execute({
+    id,
+  }: GetMyProfileInputDTO): Promise<GetMyProfileOutputDTO> {
     const user = await this.repository.findById(id);
 
-    if (!user) throw new NotFoundException("O usuário não foi encontrado.");
+    if (!user) throw new NotFoundException('O usuário não foi encontrado.');
 
     return {
       id: user.id,
@@ -23,7 +23,7 @@ export class GetMyProfileService{
       mail: user.mail,
       pixKey: user.pixKey,
       createdAt: user.createdAt,
-      updatedAt: user.updatedAt
-    }
+      updatedAt: user.updatedAt,
+    };
   }
 }

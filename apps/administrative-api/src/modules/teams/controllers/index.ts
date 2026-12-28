@@ -1,1 +1,1 @@
-export * from "./create-team.controller";
+export * from './create-team.controller';

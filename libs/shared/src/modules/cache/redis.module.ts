@@ -1,18 +1,14 @@
-import { Module } from "@nestjs/common";
-import { RedisService } from "./redis.service";
-import { ConfigModule } from "@nestjs/config";
+import { Module } from '@nestjs/common';
+import { RedisService } from './redis.service';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
-     ConfigModule.forRoot({
+    ConfigModule.forRoot({
       isGlobal: true,
     }),
   ],
-  providers: [
-    RedisService
-  ],
-  exports: [
-    RedisService
-  ]
+  providers: [RedisService],
+  exports: [RedisService],
 })
-export class RedisModule{}
+export class RedisModule {}

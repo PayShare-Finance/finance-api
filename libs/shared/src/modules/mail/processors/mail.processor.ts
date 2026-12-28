@@ -1,23 +1,17 @@
-import {
-  Logger,
-} from "@nestjs/common";
+import { Logger } from '@nestjs/common';
 
-import {
-  OnWorkerEvent,
-  Processor,
-  WorkerHost,
-} from "@nestjs/bullmq";
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 
-import { Job } from "bullmq";
+import { Job } from 'bullmq';
 
 import {
   BULL_MAIL_CONCURRENCY,
   BULL_MAIL_QUEUE,
   BULL_MAIL_TEMPLATE_JOB,
-} from "libs/shared/src/constants";
+} from 'libs/shared/src/constants';
 
-import { MailService } from "../services";
-import { SendMailWithTemplateInputDTO } from "../dto";
+import { MailService } from '../services';
+import { SendMailWithTemplateInputDTO } from '../dto';
 
 @Processor(BULL_MAIL_QUEUE, {
   concurrency: BULL_MAIL_CONCURRENCY,
@@ -25,42 +19,37 @@ import { SendMailWithTemplateInputDTO } from "../dto";
 export class MailProcessor extends WorkerHost {
   constructor(
     private readonly mailService: MailService,
-    private readonly logger: Logger
+    private readonly logger: Logger,
   ) {
     super();
 
     this.logger.log(`Queue configurada: ${BULL_MAIL_QUEUE}`);
-    this.logger.log("MailProcessor inicializado!");
+    this.logger.log('MailProcessor inicializado!');
   }
 
-  @OnWorkerEvent("ready")
+  @OnWorkerEvent('ready')
   onReady() {
-    this.logger.log("Worker conectado ao Redis");
+    this.logger.log('Worker conectado ao Redis');
     this.logger.log(`Worker queue: ${this.worker.name}`);
-    this.logger.log(
-      `Worker concurrency: ${this.worker.opts.concurrency}`,
-    );
+    this.logger.log(`Worker concurrency: ${this.worker.opts.concurrency}`);
   }
 
-  @OnWorkerEvent("active")
+  @OnWorkerEvent('active')
   onActive(job: Job) {
     this.logger.log(`Job iniciado: ${job.id} | ${job.name}`);
   }
 
-  @OnWorkerEvent("completed")
+  @OnWorkerEvent('completed')
   onCompleted(job: Job) {
     this.logger.log(`Job concluído: ${job.id}`);
   }
 
-  @OnWorkerEvent("failed")
+  @OnWorkerEvent('failed')
   onFailed(job: Job, error: Error) {
-    this.logger.error(
-      `Job ${job?.id} falhou: ${error.message}`,
-      error.stack,
-    );
+    this.logger.error(`Job ${job?.id} falhou: ${error.message}`, error.stack);
   }
 
-  @OnWorkerEvent("error")
+  @OnWorkerEvent('error')
   onError(error: Error) {
     this.logger.error(`Erro no Worker: ${error.message}`, error.stack);
   }
@@ -70,9 +59,7 @@ export class MailProcessor extends WorkerHost {
 
     switch (job.name) {
       case BULL_MAIL_TEMPLATE_JOB:
-        await this.mailService.sendMailWithTemplate(
-          job.data,
-        )
+        await this.mailService.sendMailWithTemplate(job.data);
         break;
 
       default:

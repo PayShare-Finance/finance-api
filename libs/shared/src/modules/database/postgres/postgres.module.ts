@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { 
-  TEAM_REPOSITORY, 
-  TeamRepository, 
-  USER_REPOSITORY, 
-  UserRepository 
+import {
+  TEAM_REPOSITORY,
+  TeamRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from './repositories';
 import {
   UserEntity,
@@ -14,22 +14,33 @@ import {
   PurchasePaymentEntity,
 } from './entities';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  USER_REPOSITORY_FOR_TESTS,
+  UserRepositoryForTests,
+} from './test-repositories';
 
 const repositories = [
   {
-    provide: USER_REPOSITORY, 
+    provide: USER_REPOSITORY,
     useExisting: UserRepository,
   },
   {
     provide: TEAM_REPOSITORY,
     useExisting: TeamRepository,
-  }
+  },
+];
+
+const testRepositories = [
+  {
+    provide: USER_REPOSITORY_FOR_TESTS,
+    useExisting: UserRepositoryForTests,
+  },
 ];
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: '.env'
+      envFilePath: '.env',
     }),
 
     TypeOrmModule.forRootAsync({
@@ -55,12 +66,17 @@ const repositories = [
       UserTeamEntity,
       PurchaseEntity,
       PurchasePaymentEntity,
-    ])
+    ]),
   ],
   providers: [
-    ...repositories.map(repository => repository.useExisting),
-    ...repositories
+    ...repositories.map((repository) => repository.useExisting),
+    ...repositories,
+    ...testRepositories.map((repository) => repository.useExisting),
+    ...testRepositories,
   ],
-  exports: repositories.map(repository => repository.provide)
+  exports: [
+    ...repositories.map((repository) => repository.provide),
+    ...testRepositories.map((repository) => repository.provide),
+  ],
 })
 export class PostgresModule {}

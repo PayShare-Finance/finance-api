@@ -1,20 +1,17 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
 
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument } from "mongoose";
-
-export type PasswordHistoryDocument =
-  HydratedDocument<PasswordHistory>;
+export type PasswordHistoryDocument = HydratedDocument<PasswordHistory>;
 
 @Schema({
-  collection: "password_history",
+  collection: 'password_history',
   timestamps: true,
 })
 export class PasswordHistory {
-
-  public static readonly collectionName = "password_history";
+  public static readonly collectionName = 'password_history';
 
   @Prop({
-    name: "user_id",
+    name: 'user_id',
     type: Number,
     required: true,
     unique: true,
@@ -22,7 +19,7 @@ export class PasswordHistory {
   public userId: number;
 
   @Prop({
-    name: "password_hashes",
+    name: 'password_hashes',
     type: [String],
     required: true,
     default: [],
@@ -32,4 +29,3 @@ export class PasswordHistory {
 
 export const PasswordHistorySchema =
   SchemaFactory.createForClass(PasswordHistory);
-

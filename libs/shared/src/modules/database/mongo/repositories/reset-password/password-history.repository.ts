@@ -1,49 +1,51 @@
-import { Injectable } from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { IPasswordHistoryRepository } from "./password-history.repository.interface";
-import { PasswordHistory } from "../../schemas";
-import { AddPasswordInputDTO, FindByUserIdOutputDTO } from "./dto";
-import { PASSWORD_HISTORY_LENGTH } from "libs/shared/src/constants";
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { IPasswordHistoryRepository } from './password-history.repository.interface';
+import { PasswordHistory } from '../../schemas';
+import { AddPasswordInputDTO, FindByUserIdOutputDTO } from './dto';
+import { PASSWORD_HISTORY_LENGTH } from 'libs/shared/src/constants';
 
 @Injectable()
-export class PasswordHistoryRepository
-implements IPasswordHistoryRepository{
+export class PasswordHistoryRepository implements IPasswordHistoryRepository {
   constructor(
     @InjectModel(PasswordHistory.name)
-    private readonly resetPasswordModel: Model<PasswordHistory>
-  ){}
+    private readonly resetPasswordModel: Model<PasswordHistory>,
+  ) {}
 
   async findByUserId(userId: number): Promise<FindByUserIdOutputDTO> {
     const result = await this.resetPasswordModel.findOne({
-      userId
+      userId,
     });
 
     return {
       userId,
-      passwordHashes: result?.passwordHashes ?? []
-    }
+      passwordHashes: result?.passwordHashes ?? [],
+    };
   }
 
-  async addPassword({ userId, passwordHash }: AddPasswordInputDTO): Promise<void> {
-      await this.resetPasswordModel.updateOne(
-        {
-          userId
+  async addPassword({
+    userId,
+    passwordHash,
+  }: AddPasswordInputDTO): Promise<void> {
+    await this.resetPasswordModel.updateOne(
+      {
+        userId,
+      },
+      {
+        $setOnInsert: {
+          userId,
         },
-        {
-          $setOnInsert: {
-            userId
-          },
-          $push: {
+        $push: {
           passwordHashes: {
-              $each: [passwordHash],
-              $slice: -PASSWORD_HISTORY_LENGTH,
-            },
+            $each: [passwordHash],
+            $slice: -PASSWORD_HISTORY_LENGTH,
           },
         },
-        {
-          upsert: true
-        }
-      )
+      },
+      {
+        upsert: true,
+      },
+    );
   }
 }

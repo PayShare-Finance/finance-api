@@ -1,19 +1,20 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule);
 
   app.enableCors({
     origin: 'http://localhost:3000',
   });
 
   const config = new DocumentBuilder()
-  .setTitle('PayShare - Finance API')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+    .setTitle('PayShare - Finance API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
   const document = SwaggerModule.createDocument(app, config);
 
@@ -24,4 +25,7 @@ async function bootstrap() {
 
   await app.listen(process.env.FINANCE_API_PORT ?? 3003);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

@@ -1,1 +1,1 @@
-export * from "./get-my-profile.controller";
+export * from './get-my-profile.controller';

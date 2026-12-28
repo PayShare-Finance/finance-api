@@ -2,9 +2,10 @@ import { NestFactory } from '@nestjs/core';
 import { AuthApiModule } from './auth-api.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AuthApiModule);
+  const app = await NestFactory.create<NestFastifyApplication>(AuthApiModule);
 
   app.enableCors({
     origin: 'http://localhost:3000',
@@ -15,10 +16,10 @@ async function bootstrap() {
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
-    })
+    }),
   );
 
-  app.setGlobalPrefix("/api/auth")
+  app.setGlobalPrefix('/api/auth');
 
   const config = new DocumentBuilder()
     .setTitle('PayShare - Auth API')
@@ -35,4 +36,7 @@ async function bootstrap() {
 
   await app.listen(process.env.AUTH_API_PORT ?? 3001);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Application bootstrap failed:', error);
+  process.exitCode = 1;
+});

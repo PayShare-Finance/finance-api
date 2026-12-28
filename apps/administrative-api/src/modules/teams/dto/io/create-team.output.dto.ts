@@ -6,4 +6,4 @@ export type CreateTeamOutputDTO = {
   code: string;
   createdAt: Date;
   updatedAt: Date;
-}
+};

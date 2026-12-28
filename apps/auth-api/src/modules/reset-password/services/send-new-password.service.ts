@@ -1,29 +1,27 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { 
-  MailQueueService, 
-  USER_REPOSITORY, 
-  type IUserRepository, 
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  MailQueueService,
+  USER_REPOSITORY,
+  type IUserRepository,
   BREVO_RESET_PASSWORD_TEMPLATE,
   PasswordService,
-  generatePassword, 
-} from "libs/shared/src";
-import { SendNewPasswordInputDTO } from "../dto";
+  generatePassword,
+} from 'libs/shared/src';
+import { SendNewPasswordInputDTO } from '../dto';
 
 @Injectable()
-export class SendNewPasswordService{
+export class SendNewPasswordService {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
     private readonly mailQueueService: MailQueueService,
     private readonly passwordService: PasswordService,
-  ){}
+  ) {}
 
-  public async execute(
-    { mail }: SendNewPasswordInputDTO 
-  ): Promise<void>{
+  public async execute({ mail }: SendNewPasswordInputDTO): Promise<void> {
     const user = await this.userRepository.findActiveByMail(mail);
 
-    if (user){
+    if (user) {
       const password: string = generatePassword();
       const passwordHash: string = await this.passwordService.hash(password);
 
@@ -39,7 +37,7 @@ export class SendNewPasswordService{
           userId: user.id,
           name: user.name,
           password,
-        }
+        },
       });
     }
   }

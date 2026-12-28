@@ -1,1 +1,1 @@
-export * from "./create-team.service";
+export * from './create-team.service';

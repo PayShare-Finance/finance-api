@@ -6,4 +6,4 @@ export type GetMyProfileOutputDTO = {
   pixKey: string | null;
   createdAt: Date;
   updatedAt: Date;
-}
+};

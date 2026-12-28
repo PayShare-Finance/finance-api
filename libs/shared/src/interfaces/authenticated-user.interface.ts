@@ -1,4 +1,4 @@
-export interface AuthenticatedUser{
+export interface AuthenticatedUser {
   id: number;
   name: string;
   slug: string;

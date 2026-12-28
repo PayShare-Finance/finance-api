@@ -1,10 +1,10 @@
-import { Module } from "@nestjs/common";
-import { JwtStrategy } from "./strategies";
-import { JwtAuthGuard, PasswordChangeRequiredGuard } from "./guards";
-import { PassportModule } from "@nestjs/passport";
-import { JwtModule } from "@nestjs/jwt";
-import { ConfigModule } from "@nestjs/config";
-import { PostgresModule } from "../database";
+import { Module } from '@nestjs/common';
+import { JwtStrategy } from './strategies';
+import { JwtAuthGuard, PasswordChangeRequiredGuard } from './guards';
+import { PassportModule } from '@nestjs/passport';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule } from '@nestjs/config';
+import { PostgresModule } from '../database';
 
 @Module({
   imports: [
@@ -12,7 +12,7 @@ import { PostgresModule } from "../database";
     PostgresModule,
 
     PassportModule.register({
-      defaultStrategy: "jwt",
+      defaultStrategy: 'jwt',
     }),
 
     JwtModule.register({
@@ -22,14 +22,7 @@ import { PostgresModule } from "../database";
       },
     }),
   ],
-  providers: [
-    JwtStrategy,
-    JwtAuthGuard,
-    PasswordChangeRequiredGuard,
-  ],
-  exports: [
-    JwtAuthGuard,
-    PasswordChangeRequiredGuard,
-  ],
+  providers: [JwtStrategy, JwtAuthGuard, PasswordChangeRequiredGuard],
+  exports: [JwtAuthGuard, PasswordChangeRequiredGuard],
 })
 export class AuthModule {}

@@ -4,4 +4,4 @@ export type CreateTeamInputDTO = {
   description?: string;
   code: string;
   creatorId: number;
-}
+};

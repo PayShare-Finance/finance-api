@@ -84,9 +84,6 @@ export class PurchaseEntity {
   @JoinColumn({ name: 'team_id' })
   team: TeamEntity;
 
-  @OneToMany(
-    () => PurchasePaymentEntity,
-    (payment) => payment.purchase,
-  )
+  @OneToMany(() => PurchasePaymentEntity, (payment) => payment.purchase)
   payments: PurchasePaymentEntity[];
 }

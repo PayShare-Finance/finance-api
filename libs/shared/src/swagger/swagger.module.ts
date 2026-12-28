@@ -3,13 +3,10 @@ import {
   DocumentBuilder,
   SwaggerModule as NestSwaggerModule,
 } from '@nestjs/swagger';
-import { SwaggerOptions } from "./swagger.config";
+import { SwaggerOptions } from './swagger.config';
 
 export class SwaggerModule {
-  static setup(
-    app: INestApplication,
-    options: SwaggerOptions,
-  ): void {
+  static setup(app: INestApplication, options: SwaggerOptions): void {
     const config = new DocumentBuilder()
       .setTitle(options.title)
       .setDescription(options.description)
@@ -17,15 +14,8 @@ export class SwaggerModule {
       .addBearerAuth()
       .build();
 
-    const document = NestSwaggerModule.createDocument(
-      app,
-      config,
-    );
+    const document = NestSwaggerModule.createDocument(app, config);
 
-    NestSwaggerModule.setup(
-      options.path ?? 'api/docs',
-      app,
-      document,
-    );
+    NestSwaggerModule.setup(options.path ?? 'api/docs', app, document);
   }
 }

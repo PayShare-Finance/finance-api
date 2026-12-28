@@ -1,1 +1,1 @@
-export * from "./send-mail-with-template.input.dto";
+export * from './send-mail-with-template.input.dto';
