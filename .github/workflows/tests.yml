@@ -12,34 +12,8 @@ on:
       - develop
 
 jobs:
-  quality:
-    name: Code Quality
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.15.0
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check ESLint
-        run: npm run lint
-
-      - name: Check Prettier
-        run: npm run format:check
-
-      - name: Check TypeScript
-        run: npm run typecheck
-
-  test:
-    name: Run Tests
+  quality-and-test:
+    name: Code Quality and Tests
     runs-on: ubuntu-latest
 
     services:
@@ -59,13 +33,11 @@ jobs:
 
     env:
       NODE_ENV: test
-
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
       POSTGRES_USER: sa
       POSTGRES_PASSWORD: password
       POSTGRES_DB: dbFinance
-
       JWT_SECRET: senha-super-secreta-0001
       JWT_EXPIRES_IN: 86400
       JWT_REFRESH_SECRET: refresh_secret
@@ -91,6 +63,15 @@ jobs:
             -v "${{ github.workspace }}/init-db:/init-db:ro" \
             postgres:16.10 \
             psql -h localhost -U sa -d dbFinance -f /init-db/01-initial-schema.sql
+
+      - name: Check ESLint
+        run: npm run lint
+
+      - name: Check Prettier
+        run: npm run format:check
+
+      - name: Check TypeScript
+        run: npm run typecheck
 
       - name: Run tests with coverage
         run: npm run test:coverage
