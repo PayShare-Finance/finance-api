@@ -33,8 +33,7 @@ export class UpsertWishlistService {
 
     const member = await this.teamRepository.findActiveMember(team.id, userId);
 
-    if (!member)
-      throw new ForbiddenException('Equipe não encontrada.');
+    if (!member) throw new ForbiddenException('Equipe não encontrada.');
 
     return await this.wishlistRepository.create({
       teamId: team.id,
