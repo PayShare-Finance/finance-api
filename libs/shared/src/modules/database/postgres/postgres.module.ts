@@ -5,6 +5,8 @@ import {
   TeamRepository,
   USER_REPOSITORY,
   UserRepository,
+  WISHLIST_REPOSITORY,
+  WishlistRepository,
 } from './repositories';
 import {
   UserEntity,
@@ -12,6 +14,7 @@ import {
   UserTeamEntity,
   PurchaseEntity,
   PurchasePaymentEntity,
+  WishListEntity,
 } from './entities';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
@@ -27,6 +30,10 @@ const repositories = [
   {
     provide: TEAM_REPOSITORY,
     useExisting: TeamRepository,
+  },
+  {
+    provide: WISHLIST_REPOSITORY,
+    useExisting: WishlistRepository,
   },
 ];
 
@@ -66,6 +73,7 @@ const testRepositories = [
       UserTeamEntity,
       PurchaseEntity,
       PurchasePaymentEntity,
+      WishListEntity,
     ]),
   ],
   providers: [
