@@ -34,23 +34,12 @@ export class UpsertWishlistService {
     const member = await this.teamRepository.findActiveMember(team.id, userId);
 
     if (!member)
-      throw new ForbiddenException('Você não é membro ativo desta equipe.');
+      throw new ForbiddenException('Equipe não encontrada.');
 
-    const wishlist = await this.wishlistRepository.create({
+    return await this.wishlistRepository.create({
       teamId: team.id,
       name,
       description,
     });
-
-    return {
-      id: wishlist.id,
-      teamId: wishlist.teamId,
-      name: wishlist.name,
-      description: wishlist.description,
-      status: wishlist.status,
-      approvalMessage: wishlist.approvalMessage,
-      createdAt: wishlist.createdAt,
-      updatedAt: wishlist.updatedAt,
-    };
   }
 }

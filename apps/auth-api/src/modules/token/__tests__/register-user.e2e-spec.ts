@@ -9,6 +9,7 @@ import {
   UserRepositoryForTests,
 } from 'libs/shared/src';
 import slugify from 'slugify';
+import type { ErrorOutputDTO } from 'tests/dto/error.output.dto';
 import {
   createUniqueMail,
   createUserName,
@@ -17,21 +18,7 @@ import {
 } from 'tests/fixtures/users.fixture';
 import { getAuthApp } from 'tests/setup/compile-apps';
 import { DataSource, In } from 'typeorm';
-
-type RegisterUserResponse = {
-  id: number;
-  name: string;
-  slug: string;
-  mail: string;
-  pixKey?: string;
-  password?: string;
-};
-
-type ErrorResponse = {
-  statusCode: number;
-  error: string;
-  message: string | string[];
-};
+import type { RegisterUserOutputDTO } from '../dto';
 
 describe('Register user (E2E)', () => {
   let app!: NestFastifyApplication;
@@ -50,7 +37,7 @@ describe('Register user (E2E)', () => {
   const register = (payload?: Record<string, unknown>) =>
     app.inject(getInjectOptions(payload));
 
-  const getMessages = (body: ErrorResponse): string[] =>
+  const getMessages = (body: ErrorOutputDTO): string[] =>
     Array.isArray(body.message) ? body.message : [body.message];
 
   const normalizeName = (name: string): string =>
@@ -72,8 +59,8 @@ describe('Register user (E2E)', () => {
   const expectBadRequest = (
     response: Awaited<ReturnType<typeof register>>,
     expectedMessage: string | RegExp,
-  ): ErrorResponse => {
-    const body = response.json<ErrorResponse>();
+  ): ErrorOutputDTO => {
+    const body = response.json<ErrorOutputDTO>();
 
     expect(response.statusCode).toBe(400);
     expect(body.statusCode).toBe(400);
@@ -92,7 +79,7 @@ describe('Register user (E2E)', () => {
   };
 
   const expectValidationErrors = (
-    body: ErrorResponse,
+    body: ErrorOutputDTO,
     expectedMessages: string[],
   ): void => {
     expect(body.statusCode).toBe(400);
@@ -160,7 +147,7 @@ describe('Register user (E2E)', () => {
   describe('class-validator validations', () => {
     it('Should return status code 400 when required parameters are missing', async () => {
       const response = await register({});
-      const body = response.json<ErrorResponse>();
+      const body = response.json<ErrorOutputDTO>();
 
       expect(response.statusCode).toBe(400);
       expectValidationErrors(body, ['name', 'mail', 'password']);
@@ -278,7 +265,7 @@ describe('Register user (E2E)', () => {
           pixKey: `  ${pixKey}  `,
         }),
       );
-      const body = response.json<RegisterUserResponse>();
+      const body = response.json<RegisterUserOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(Number.isInteger(body.id)).toBe(true);
@@ -322,7 +309,7 @@ describe('Register user (E2E)', () => {
           mail,
         }),
       );
-      const body = response.json<RegisterUserResponse>();
+      const body = response.json<RegisterUserOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(body.name).toBe(expectedName);
@@ -349,7 +336,7 @@ describe('Register user (E2E)', () => {
           mail,
         }),
       );
-      const body = response.json<RegisterUserResponse>();
+      const body = response.json<RegisterUserOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(body.name).toBe(name);
@@ -376,7 +363,7 @@ describe('Register user (E2E)', () => {
           pixKey: '   ',
         }),
       );
-      const body = response.json<RegisterUserResponse>();
+      const body = response.json<RegisterUserOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(body.pixKey).toBe('');
@@ -400,7 +387,7 @@ describe('Register user (E2E)', () => {
           pixKey: null,
         }),
       );
-      const body = response.json<RegisterUserResponse>();
+      const body = response.json<RegisterUserOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(body.mail).toBe(mail);

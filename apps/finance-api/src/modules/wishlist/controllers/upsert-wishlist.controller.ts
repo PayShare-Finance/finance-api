@@ -16,9 +16,7 @@ import {
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth('bearer')
 export class UpsertWishlistController {
-  constructor(
-    private readonly service: UpsertWishlistService
-  ) {}
+  constructor(private readonly service: UpsertWishlistService) {}
 
   @Post()
   @ApiOperation({
@@ -26,7 +24,7 @@ export class UpsertWishlistController {
   })
   public async handle(
     @Param()
-    { teamSlug } : UpsertWishlistRouteParamsDTO,
+    { teamSlug }: UpsertWishlistRouteParamsDTO,
 
     @Body()
     input: UpsertWishlistRequestDTO,
@@ -37,7 +35,7 @@ export class UpsertWishlistController {
     return await this.service.execute({
       teamSlug,
       ...input,
-      userId: user.id
+      userId: user.id,
     });
   }
 }

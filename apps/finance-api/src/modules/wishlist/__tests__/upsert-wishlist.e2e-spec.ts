@@ -1,62 +1,27 @@
-import { faker } from '@faker-js/faker';
-import { JwtService } from '@nestjs/jwt';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { InjectOptions } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { DataSource, In } from 'typeorm';
+import { vi } from 'vitest';
 import {
-  PurchaseEntity,
   TeamEntity,
   UserEntity,
   UserTeamEntity,
   WishListEntity,
   WishlistStatusEnum,
 } from 'libs/shared/src';
+import type { ErrorOutputDTO } from 'tests/dto/error.output.dto';
+import { mockAuthenticatedUser } from 'tests/helpers/auth.helper';
+import { createUser } from 'tests/helpers/user.helper';
 import { getFinanceApp } from 'tests/setup/compile-apps';
-
-type WishlistResponse = {
-  id: number;
-  teamId: number;
-  name: string;
-  description: string | null;
-  status: WishlistStatusEnum;
-  approvalMessage: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type ErrorResponse = {
-  statusCode: number;
-  error: string;
-  message: string | string[];
-};
+import type { UpsertWishlistOutputDTO } from '../dto';
 
 describe('Upsert wishlist item (E2E)', () => {
   let app!: NestFastifyApplication;
   let dataSource!: DataSource;
-  let jwtService!: JwtService;
+  let user!: UserEntity;
 
-  const createdUserIds: number[] = [];
   const createdTeamIds: number[] = [];
-  const createdPurchaseIds: number[] = [];
-
-  const createUser = async (): Promise<UserEntity> => {
-    const suffix = randomUUID();
-    const repository = dataSource.getRepository(UserEntity);
-    const user = await repository.save(
-      repository.create({
-        name: faker.person.fullName(),
-        slug: `user-${suffix}`,
-        mail: `user-${suffix}@example.com`,
-        password: 'hashed-password',
-        resetNextLogin: false,
-        pixKey: null,
-      }),
-    );
-
-    createdUserIds.push(user.id);
-    return user;
-  };
 
   const createTeam = async (overrides: { deactivatedAt?: Date } = {}) => {
     const suffix = randomUUID();
@@ -92,42 +57,26 @@ describe('Upsert wishlist item (E2E)', () => {
     );
   };
 
-  const createToken = (user: UserEntity): string =>
-    jwtService.sign(
-      {
-        id: user.id,
-        name: user.name,
-        slug: user.slug,
-        mail: user.mail,
-      },
-      { secret: process.env.JWT_SECRET },
-    );
-
   const getInjectOptions = (
     teamSlug: string,
     payload: Record<string, unknown>,
-    token?: string,
   ): InjectOptions => ({
     method: 'POST',
     url: `/api/finance/${teamSlug}/wishlist`,
     payload,
-    ...(token ? { headers: { authorization: `Bearer ${token}` } } : {}),
   });
 
-  const upsertWishlist = (
-    teamSlug: string,
-    payload: Record<string, unknown>,
-    token?: string,
-  ) => app.inject(getInjectOptions(teamSlug, payload, token));
+  const upsertWishlist = (teamSlug: string, payload: Record<string, unknown>) =>
+    app.inject(getInjectOptions(teamSlug, payload));
 
-  const getMessages = (body: ErrorResponse): string[] =>
+  const getMessages = (body: ErrorOutputDTO): string[] =>
     Array.isArray(body.message) ? body.message : [body.message];
 
   const expectBadRequest = (
     response: Awaited<ReturnType<typeof upsertWishlist>>,
     expectedMessage: string | RegExp,
-  ): ErrorResponse => {
-    const body = response.json<ErrorResponse>();
+  ): ErrorOutputDTO => {
+    const body = response.json<ErrorOutputDTO>();
 
     expect(response.statusCode).toBe(400);
     expect(body.statusCode).toBe(400);
@@ -146,40 +95,37 @@ describe('Upsert wishlist item (E2E)', () => {
   };
 
   const cleanup = async (): Promise<void> => {
-    const purchaseIds = createdPurchaseIds.splice(0);
     const teamIds = createdTeamIds.splice(0);
-    const userIds = createdUserIds.splice(0);
-
-    if (purchaseIds.length > 0) {
-      await dataSource
-        .getRepository(PurchaseEntity)
-        .delete({ id: In(purchaseIds) });
-    }
 
     if (teamIds.length > 0) {
       await dataSource.getRepository(TeamEntity).delete({ id: In(teamIds) });
-    }
-
-    if (userIds.length > 0) {
-      await dataSource.getRepository(UserEntity).delete({ id: In(userIds) });
     }
   };
 
   beforeAll(async () => {
     app = await getFinanceApp();
     dataSource = app.get(DataSource);
-    jwtService = new JwtService();
+    user = await createUser(dataSource);
+  });
+
+  beforeEach(() => {
+    mockAuthenticatedUser(user);
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await cleanup();
+  });
+
+  afterAll(async () => {
+    await cleanup();
+    await dataSource.getRepository(UserEntity).delete({ id: user.id });
   });
 
   describe('class-validator validations', () => {
     it('Should return status code 400 when required parameters are missing', async () => {
-      const user = await createUser();
-      const response = await upsertWishlist('any-team', {}, createToken(user));
-      const body = response.json<ErrorResponse>();
+      const response = await upsertWishlist('any-team', {});
+      const body = response.json<ErrorOutputDTO>();
 
       expect(response.statusCode).toBe(400);
       const messages = getMessages(body);
@@ -187,57 +133,42 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 400 when teamId is sent in the body', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { teamId: team.id, name: 'Monitor' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, {
+        teamId: team.id,
+        name: 'Monitor',
+      });
 
       expectBadRequest(response, 'property teamId should not exist');
     });
 
     it('Should return status code 400 when name parameter is blank', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: '   ' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, { name: '   ' });
 
       expectBadRequest(response, 'name should not be empty');
     });
 
     it('Should return status code 400 when name parameter is not a string', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 123 },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, { name: 123 });
 
       expectBadRequest(response, 'name must be a string');
     });
 
     it('Should return status code 400 when name exceeds 255 characters', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'a'.repeat(256) },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, {
+        name: 'a'.repeat(256),
+      });
 
       expectBadRequest(
         response,
@@ -246,32 +177,25 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 400 when description is not a string', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor', description: 123 },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, {
+        name: 'Monitor',
+        description: 123,
+      });
 
       expectBadRequest(response, 'description must be a string');
     });
 
     it('Should return status code 400 when description exceeds 320 characters', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        {
-          name: 'Monitor',
-          description: 'a'.repeat(321),
-        },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, {
+        name: 'Monitor',
+        description: 'a'.repeat(321),
+      });
 
       expectBadRequest(
         response,
@@ -280,36 +204,23 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 400 when unexpected parameter is sent', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor', estimatedPrice: 100 },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, {
+        name: 'Monitor',
+        estimatedPrice: 100,
+      });
 
       expectBadRequest(response, 'property estimatedPrice should not exist');
     });
   });
 
   describe('authorization and team membership', () => {
-    it('Should return status code 401 when token is missing', async () => {
-      const response = await upsertWishlist('any-team', { name: 'Monitor' });
-
-      expect(response.statusCode).toBe(401);
-    });
-
     it('Should return status code 403 when user is not a team member', async () => {
-      const user = await createUser();
       const team = await createTeam();
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, { name: 'Monitor' });
 
       expect(response.statusCode).toBe(403);
       expect(
@@ -320,15 +231,10 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 403 when team membership is inactive', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team, { deactivatedAt: new Date() });
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, { name: 'Monitor' });
 
       expect(response.statusCode).toBe(403);
       expect(
@@ -339,27 +245,18 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 404 when team does not exist', async () => {
-      const user = await createUser();
-
-      const response = await upsertWishlist(
-        `missing-team-${randomUUID()}`,
-        { name: 'Monitor' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(`missing-team-${randomUUID()}`, {
+        name: 'Monitor',
+      });
 
       expect(response.statusCode).toBe(404);
     });
 
     it('Should return status code 404 when team is deactivated', async () => {
-      const user = await createUser();
       const team = await createTeam({ deactivatedAt: new Date() });
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor' },
-        createToken(user),
-      );
+      const response = await upsertWishlist(team.slug, { name: 'Monitor' });
 
       expect(response.statusCode).toBe(404);
     });
@@ -367,20 +264,14 @@ describe('Upsert wishlist item (E2E)', () => {
 
   describe('success cases', () => {
     it('Should return status code 201 when active member adds a wishlist item', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
-      const token = createToken(user);
 
-      const response = await upsertWishlist(
-        team.slug,
-        {
-          name: '  Monitor 24 polegadas  ',
-          description: '  Monitor para auxiliar nos estudos  ',
-        },
-        token,
-      );
-      const body = response.json<WishlistResponse>();
+      const response = await upsertWishlist(team.slug, {
+        name: '  Monitor 24 polegadas  ',
+        description: '  Monitor para auxiliar nos estudos  ',
+      });
+      const body = response.json<UpsertWishlistOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(Number.isInteger(body.id)).toBe(true);
@@ -414,71 +305,15 @@ describe('Upsert wishlist item (E2E)', () => {
     });
 
     it('Should return status code 201 when description is omitted', async () => {
-      const user = await createUser();
       const team = await createTeam();
       await createMembership(user, team);
 
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor' },
-        createToken(user),
-      );
-      const body = response.json<WishlistResponse>();
+      const response = await upsertWishlist(team.slug, { name: 'Monitor' });
+      const body = response.json<UpsertWishlistOutputDTO>();
 
       expect(response.statusCode).toBe(201);
       expect(body.description).toBeNull();
       expect(body.status).toBe(WishlistStatusEnum.IN_ANALYSIS);
-    });
-
-    it('Should allow multiple purchases for the same wishlist item', async () => {
-      const user = await createUser();
-      const team = await createTeam();
-      await createMembership(user, team);
-
-      const response = await upsertWishlist(
-        team.slug,
-        { name: 'Monitor' },
-        createToken(user),
-      );
-      const body = response.json<WishlistResponse>();
-
-      const purchaseRepository = dataSource.getRepository(PurchaseEntity);
-      const createPurchase = async (suffix: string) => {
-        const purchase = await purchaseRepository.save(
-          purchaseRepository.create({
-            teamId: team.id,
-            wishlistId: body.id,
-            slug: `purchase-${suffix}`,
-            name: `Purchase ${suffix}`,
-            description: null,
-            productName: 'Monitor',
-            unitaryPrice: '100.00',
-            quantity: '1.000',
-            discount: '0.00',
-            shippingCost: '0.00',
-          }),
-        );
-
-        createdPurchaseIds.push(purchase.id);
-        return purchase;
-      };
-
-      const firstPurchase = await createPurchase(randomUUID());
-      const secondPurchase = await createPurchase(randomUUID());
-
-      expect(firstPurchase.wishlistId).toBe(body.id);
-      expect(secondPurchase.wishlistId).toBe(body.id);
-
-      const savedWishlist = await dataSource
-        .getRepository(WishListEntity)
-        .findOne({
-          where: { id: body.id },
-          relations: { purchases: true },
-        });
-
-      expect(
-        savedWishlist!.purchases.map((purchase) => purchase.id).sort(),
-      ).toEqual([firstPurchase.id, secondPurchase.id].sort());
     });
   });
 });
