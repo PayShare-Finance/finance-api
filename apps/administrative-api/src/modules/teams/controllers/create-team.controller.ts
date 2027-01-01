@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { CreateTeamService } from '../services';
 import { CreateTeamOutputDTO, CreateTeamRequestDTO } from '../dto';
 import {
@@ -15,7 +15,11 @@ export class CreateTeamController {
   constructor(private readonly service: CreateTeamService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Criar uma nova equipe ' })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ 
+    summary: 'Criar uma nova equipe no sistema',
+    tags: ['Equipes'],
+  })
   public async handle(
     @Body()
     input: CreateTeamRequestDTO,

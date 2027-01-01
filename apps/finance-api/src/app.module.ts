@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { RouterModule } from '@nestjs/core';
 import { PostgresModule } from 'libs/shared/src';
-import { WishlistModule } from './modules';
+import { TeamsModule, WishlistModule } from './modules';
 
 @Module({
   imports: [
@@ -10,9 +10,14 @@ import { WishlistModule } from './modules';
       isGlobal: true,
     }),
     PostgresModule,
+    TeamsModule,
     WishlistModule,
 
     RouterModule.register([
+      {
+        path: '/teams',
+        module: TeamsModule,
+      },
       {
         path: '/:teamSlug/wishlist',
         module: WishlistModule,
