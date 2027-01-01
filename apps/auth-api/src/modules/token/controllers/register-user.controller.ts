@@ -11,7 +11,7 @@ export class RegisterUserController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Realiza o cadastro do usuário no sistema',
-    tags: ["Autenticação"],
+    tags: ['Autenticação'],
   })
   public async handle(
     @Body()
