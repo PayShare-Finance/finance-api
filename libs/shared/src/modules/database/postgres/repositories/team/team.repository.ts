@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { ITeamRepository } from './team.repository.interface';
 import { TeamEntity, UserTeamEntity } from '../../entities';
-import { CreateTeamInputDTO } from './dto';
+import { CreateTeamInputDTO, FindManyActiveByUserInputDTO } from './dto';
 
 @Injectable()
 export class TeamRepository implements ITeamRepository {
@@ -72,5 +72,30 @@ export class TeamRepository implements ITeamRepository {
         deactivatedAt: IsNull(),
       },
     });
+  }
+
+  public async findManyActiveByUser({
+    userId,
+    name,
+    skip,
+    take,
+  }: FindManyActiveByUserInputDTO): Promise<[TeamEntity[], number]> {
+    const query = this.repository
+      .createQueryBuilder('team')
+      .innerJoin('team.members', 'membership')
+      .where('team.deactivatedAt IS NULL')
+      .andWhere('membership.deactivatedAt IS NULL')
+      .andWhere('membership.userId = :userId', { userId })
+      .orderBy('team.id', 'ASC')
+      .skip(skip)
+      .take(take);
+
+    if (name)
+      query.andWhere(
+        '(team.name ILIKE :search OR team.description ILIKE :search)',
+        { search: `%${name}%` },
+      );
+
+    return query.getManyAndCount();
   }
 }

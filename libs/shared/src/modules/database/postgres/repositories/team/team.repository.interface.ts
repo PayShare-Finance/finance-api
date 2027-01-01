@@ -1,5 +1,5 @@
 import { TeamEntity, UserTeamEntity } from '../../entities';
-import { CreateTeamInputDTO } from './dto';
+import { CreateTeamInputDTO, FindManyActiveByUserInputDTO } from './dto';
 
 export interface ITeamRepository {
   create(input: CreateTeamInputDTO): Promise<TeamEntity>;
@@ -9,5 +9,8 @@ export interface ITeamRepository {
     teamId: number,
     userId: number,
   ): Promise<UserTeamEntity | null>;
+  findManyActiveByUser(
+    input: FindManyActiveByUserInputDTO,
+  ): Promise<[TeamEntity[], number]>;
 }
 export const TEAM_REPOSITORY = Symbol('TEAM_REPOSITORY');

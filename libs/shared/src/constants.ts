@@ -18,3 +18,6 @@ export const PASSWORD_HISTORY_LENGTH: number = 5;
 
 // Regex's patterns:
 export const REGEX_PASSWORD: RegExp = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,28}$/;
+
+// Pagination's params:
+export const DEFAULT_TAKE: number = 6;

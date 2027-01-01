@@ -95,11 +95,10 @@ describe('Upsert wishlist item (E2E)', () => {
   };
 
   const cleanup = async (): Promise<void> => {
-    const teamIds = createdTeamIds.splice(0);
-
-    if (teamIds.length > 0) {
-      await dataSource.getRepository(TeamEntity).delete({ id: In(teamIds) });
-    }
+    if (createdTeamIds.length > 0)
+      await dataSource
+        .getRepository(TeamEntity)
+        .delete({ id: In(createdTeamIds) });
   };
 
   beforeAll(async () => {
@@ -118,7 +117,6 @@ describe('Upsert wishlist item (E2E)', () => {
   });
 
   afterAll(async () => {
-    await cleanup();
     await dataSource.getRepository(UserEntity).delete({ id: user.id });
   });
 
