@@ -9,6 +9,7 @@ import {
 
 import { UserEntity } from './user.entity';
 import { PurchaseEntity } from './purchase.entity';
+import { PurchasePaymentStatusEnum } from 'libs/shared/src/enums';
 
 @Entity('purchase_payments')
 @Index('idx_purchase_payments_purchase_id', ['purchaseId'])
@@ -31,11 +32,10 @@ export class PurchasePaymentEntity {
   receiptUrl: string | null;
 
   @Column({
-    type: 'varchar',
-    length: 30,
-    default: 'pending',
+    type: 'integer',
+    default: PurchasePaymentStatusEnum.PENDING,
   })
-  status: string;
+  status: PurchasePaymentStatusEnum;
 
   @Column({
     type: 'numeric',

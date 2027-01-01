@@ -15,13 +15,13 @@ export class UserEntity {
   @PrimaryGeneratedColumn('identity', { type: 'integer' })
   id: number;
 
-  @Column({ type: 'varchar', length: 120 })
+  @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'varchar', length: 100, unique: true })
+  @Column({ type: 'varchar', length: 255, unique: true })
   slug: string;
 
-  @Column({ type: 'varchar', length: 254, unique: true })
+  @Column({ type: 'varchar', length: 320, unique: true })
   mail: string;
 
   @Column({ type: 'varchar', length: 255 })

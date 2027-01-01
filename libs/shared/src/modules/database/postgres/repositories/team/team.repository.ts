@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ITeamRepository } from './team.repository.interface';
 import { InjectRepository } from '@nestjs/typeorm';
+import { IsNull, Repository } from 'typeorm';
+import { ITeamRepository } from './team.repository.interface';
 import { TeamEntity, UserTeamEntity } from '../../entities';
-import { Repository } from 'typeorm';
 import { CreateTeamInputDTO } from './dto';
 
 @Injectable()
@@ -10,6 +10,8 @@ export class TeamRepository implements ITeamRepository {
   constructor(
     @InjectRepository(TeamEntity)
     private readonly repository: Repository<TeamEntity>,
+    @InjectRepository(UserTeamEntity)
+    private readonly userTeamRepository: Repository<UserTeamEntity>,
   ) {}
 
   public async create({
@@ -38,6 +40,37 @@ export class TeamRepository implements ITeamRepository {
       await manager.save(UserTeamEntity, member);
 
       return savedTeam;
+    });
+  }
+
+  public async findActiveById(id: number): Promise<TeamEntity | null> {
+    return this.repository.findOne({
+      where: {
+        id,
+        deactivatedAt: IsNull(),
+      },
+    });
+  }
+
+  public async findActiveBySlug(slug: string): Promise<TeamEntity | null> {
+    return this.repository.findOne({
+      where: {
+        slug,
+        deactivatedAt: IsNull(),
+      },
+    });
+  }
+
+  public async findActiveMember(
+    teamId: number,
+    userId: number,
+  ): Promise<UserTeamEntity | null> {
+    return this.userTeamRepository.findOne({
+      where: {
+        teamId,
+        userId,
+        deactivatedAt: IsNull(),
+      },
     });
   }
 }

@@ -9,19 +9,20 @@ import {
 
 import { UserTeamEntity } from './user-team.entity';
 import { PurchaseEntity } from './purchase.entity';
+import { WishListEntity } from './wishlist.entity';
 
 @Entity('team')
 export class TeamEntity {
   @PrimaryGeneratedColumn('identity', { type: 'integer' })
   id: number;
 
-  @Column({ type: 'varchar', length: 120 })
+  @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'varchar', length: 100, unique: true })
+  @Column({ type: 'varchar', length: 255, unique: true })
   slug: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'varchar', length: 320, nullable: true })
   description: string | null;
 
   @Column({ type: 'varchar', length: 50, unique: true })
@@ -51,4 +52,7 @@ export class TeamEntity {
 
   @OneToMany(() => PurchaseEntity, (purchase) => purchase.team)
   purchases: PurchaseEntity[];
+
+  @OneToMany(() => WishListEntity, (wishlist) => wishlist.team)
+  wishlists: WishListEntity[];
 }

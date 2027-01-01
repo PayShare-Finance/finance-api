@@ -107,7 +107,11 @@ export const getAdministrativeApp = (): Promise<NestFastifyApplication> =>
   );
 
 export const getFinanceApp = (): Promise<NestFastifyApplication> =>
-  getOrCreateApp('finance', () => compileTestApplication(FinanceApiModule));
+  getOrCreateApp('finance', () =>
+    compileTestApplication(FinanceApiModule, {
+      globalPrefix: '/api/finance',
+    }),
+  );
 
 export const getDocsApp = (): Promise<NestFastifyApplication> =>
   getOrCreateApp('docs', () => compileTestApplication(DocsApiModule));
