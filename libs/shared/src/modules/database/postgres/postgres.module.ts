@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
+  PASSWORD_HISTORY_REPOSITORY,
+  PasswordHistoryRepository,
   TEAM_REPOSITORY,
   TeamRepository,
   USER_REPOSITORY,
@@ -10,6 +12,7 @@ import {
 } from './repositories';
 import {
   UserEntity,
+  PasswordHistoryEntity,
   TeamEntity,
   UserTeamEntity,
   PurchaseEntity,
@@ -34,6 +37,10 @@ const repositories = [
   {
     provide: WISHLIST_REPOSITORY,
     useExisting: WishlistRepository,
+  },
+  {
+    provide: PASSWORD_HISTORY_REPOSITORY,
+    useExisting: PasswordHistoryRepository,
   },
 ];
 
@@ -69,6 +76,7 @@ const testRepositories = [
 
     TypeOrmModule.forFeature([
       UserEntity,
+      PasswordHistoryEntity,
       TeamEntity,
       UserTeamEntity,
       PurchaseEntity,

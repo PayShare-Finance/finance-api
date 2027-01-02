@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { UserEntity } from '../../entities';
+import {
+  PASSWORD_HISTORY_REPOSITORY,
+  type IPasswordHistoryRepository,
+} from '../password-history';
 import { IUserRepository } from './user.repository.interface';
 import {
   CreateUserInputDTO,
@@ -8,14 +13,16 @@ import {
   ResetNextLoginInputDTO,
   ResetNextLoginOutputDTO,
   UpdateUserInputDTO,
+  UpdateUserWithPasswordValidationInputDTO,
 } from './dto';
-import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class UserRepository implements IUserRepository {
   constructor(
     @InjectRepository(UserEntity)
     private readonly repository: Repository<UserEntity>,
+    @Inject(PASSWORD_HISTORY_REPOSITORY)
+    private readonly passwordHistoryRepository: IPasswordHistoryRepository,
   ) {}
 
   async findByMail(mail: string): Promise<UserEntity | null> {
@@ -77,19 +84,24 @@ export class UserRepository implements IUserRepository {
     userId,
     passwordHash,
   }: ResetNextLoginInputDTO): Promise<ResetNextLoginOutputDTO> {
-    const user = await this.findById(userId);
+    return await this.repository.manager.transaction(async (manager) => {
+      const user = await manager.findOne(UserEntity, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    if (!user) throw new NotFoundException('Usuário não encontrado');
+      if (!user) throw new NotFoundException('Usuário não encontrado');
 
-    user.resetNextLogin = true;
-    user.password = passwordHash;
+      user.resetNextLogin = true;
+      user.password = passwordHash;
 
-    await this.repository.save(user);
+      await manager.save(user);
 
-    return {
-      ...user,
-      userId,
-    };
+      return {
+        ...user,
+        userId,
+      };
+    });
   }
 
   async updateUser({
@@ -108,15 +120,54 @@ export class UserRepository implements IUserRepository {
 
     if (!user) throw new NotFoundException('Usuário não encontrado.');
 
-    if (name) user.name = name;
-    if (slug) user.slug = slug;
-    if (mail) user.mail = mail;
-    if (passwordHash) user.password = passwordHash;
-    if (pixKey) user.pixKey = pixKey;
-    if (resetNextLogin != undefined) user.resetNextLogin = resetNextLogin;
+    if (name !== undefined) user.name = name;
+    if (slug !== undefined) user.slug = slug;
+    if (mail !== undefined) user.mail = mail;
+    if (passwordHash !== undefined) user.password = passwordHash;
+    if (pixKey !== undefined) user.pixKey = pixKey;
+    if (resetNextLogin !== undefined) user.resetNextLogin = resetNextLogin;
 
     await this.repository.save(user);
 
     return user;
+  }
+
+  async updateUserWithPasswordValidation({
+    userId,
+    passwordHash,
+    name,
+    slug,
+    mail,
+    pixKey,
+    resetNextLogin,
+    validatePassword,
+  }: UpdateUserWithPasswordValidationInputDTO): Promise<UserEntity> {
+    return await this.repository.manager.transaction(async (manager) => {
+      const user = await manager.findOne(UserEntity, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!user) throw new NotFoundException('Usuário não encontrado.');
+
+      const { passwordHashes } =
+        await this.passwordHistoryRepository.findByUserId(userId, manager);
+
+      await validatePassword({
+        user,
+        passwordHashes,
+      });
+
+      if (name !== undefined) user.name = name;
+      if (slug !== undefined) user.slug = slug;
+      if (mail !== undefined) user.mail = mail;
+      if (pixKey !== undefined) user.pixKey = pixKey;
+      if (resetNextLogin !== undefined) user.resetNextLogin = resetNextLogin;
+      user.password = passwordHash;
+
+      await manager.save(user);
+
+      return user;
+    });
   }
 }

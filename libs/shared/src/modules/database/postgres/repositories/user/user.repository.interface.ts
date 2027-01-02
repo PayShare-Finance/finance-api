@@ -5,6 +5,7 @@ import {
   ResetNextLoginInputDTO,
   ResetNextLoginOutputDTO,
   UpdateUserInputDTO,
+  UpdateUserWithPasswordValidationInputDTO,
 } from './dto';
 
 export interface IUserRepository {
@@ -21,5 +22,8 @@ export interface IUserRepository {
     input: ResetNextLoginInputDTO,
   ): Promise<ResetNextLoginOutputDTO>;
   updateUser(input: UpdateUserInputDTO): Promise<UserEntity>;
+  updateUserWithPasswordValidation(
+    input: UpdateUserWithPasswordValidationInputDTO,
+  ): Promise<UserEntity>;
 }
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');

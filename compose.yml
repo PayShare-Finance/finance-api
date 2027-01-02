@@ -13,18 +13,6 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d:ro
 
-  mongodb:
-    image: mongo:8.0.13
-    container_name: finance_mongo
-    restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USER:-mongo}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD:-password}
-    ports:
-      - ${MONGODB_PORT:-27017}:27017
-    volumes:
-      - mongodb_data:/data/db
-
   redis:
     image: redis:8.2
     container_name: finance_redis
@@ -40,5 +28,4 @@ services:
 
 volumes:
   postgres_data:
-  mongodb_data:
   redis_data:
