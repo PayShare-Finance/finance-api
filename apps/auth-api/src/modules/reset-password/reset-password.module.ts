@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import {
   AuthModule,
   MailModule,
-  MongoModule,
+  PasswordReuseValidationService,
   PasswordService,
   PostgresModule,
 } from 'libs/shared/src';
@@ -13,8 +13,13 @@ import {
 } from './controllers';
 
 @Module({
-  imports: [PostgresModule, MongoModule, MailModule, AuthModule],
-  providers: [PasswordService, SendNewPasswordService, ChangePasswordService],
+  imports: [PostgresModule, MailModule, AuthModule],
+  providers: [
+    PasswordService,
+    PasswordReuseValidationService,
+    SendNewPasswordService,
+    ChangePasswordService,
+  ],
   controllers: [SendNewPasswordController, ChangePasswordController],
 })
 export class ResetPasswordModule {}

@@ -6,7 +6,7 @@ export type UpdateUserInputDTO = {
   slug?: string;
   mail?: string;
   passwordHash?: string;
-  pixKey?: string;
+  pixKey?: string | null;
   resetNextLogin?: boolean;
   oldUser?: UserEntity;
 };

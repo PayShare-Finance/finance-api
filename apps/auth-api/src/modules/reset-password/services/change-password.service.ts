@@ -1,17 +1,9 @@
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  ForbiddenException,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
-import {
-  type IUserRepository,
-  UserEntity,
-  type IPasswordHistoryRepository,
+  PasswordReuseValidationService,
   PasswordService,
-  PASSWORD_HISTORY_LENGTH,
   USER_REPOSITORY,
-  PASSWORD_HISTORY_REPOSITORY,
+  type IUserRepository,
 } from 'libs/shared/src';
 import { ChangePasswordInputDTO } from '../dto';
 
@@ -20,44 +12,32 @@ export class ChangePasswordService {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
-    @Inject(PASSWORD_HISTORY_REPOSITORY)
-    private readonly passwordHistoryRepository: IPasswordHistoryRepository,
     private readonly passwordService: PasswordService,
+    private readonly passwordReuseValidationService: PasswordReuseValidationService,
   ) {}
 
   public async execute({
     userId,
     password,
   }: ChangePasswordInputDTO): Promise<void> {
-    const user: UserEntity | null = await this.userRepository.findById(userId);
+    const passwordHash = await this.passwordService.hash(password);
 
-    if (!user?.resetNextLogin)
-      throw new ForbiddenException(
-        'Você não pode alterar sua senha neste momento',
-      );
-
-    const { passwordHashes: hashes } =
-      await this.passwordHistoryRepository.findByUserId(userId);
-
-    for (const hash of hashes) {
-      if (await this.passwordService.verify(hash, password))
-        throw new BadRequestException(
-          `A senha deve ser diferente das últimas ${PASSWORD_HISTORY_LENGTH} senhas.`,
-        );
-    }
-
-    const passwordHash: string = await this.passwordService.hash(password);
-
-    await this.userRepository.updateUser({
+    await this.userRepository.updateUserWithPasswordValidation({
       userId,
+      passwordHash,
       resetNextLogin: false,
-      passwordHash,
-      oldUser: user,
-    });
+      validatePassword: async ({ user, passwordHashes }) => {
+        if (!user.resetNextLogin)
+          throw new ForbiddenException(
+            'Você não pode alterar sua senha neste momento',
+          );
 
-    await this.passwordHistoryRepository.addPassword({
-      userId,
-      passwordHash,
+        await this.passwordReuseValidationService.validate({
+          password,
+          currentPasswordHash: user.password,
+          passwordHistoryHashes: passwordHashes,
+        });
+      },
     });
   }
 }

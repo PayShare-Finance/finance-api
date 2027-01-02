@@ -1,11 +1,24 @@
 import { Module } from '@nestjs/common';
-import { AuthModule, PostgresModule } from 'libs/shared/src';
-import { GetMyProfileService } from './services';
-import { GetMyProfileController } from './controllers';
+import {
+  AuthModule,
+  PasswordReuseValidationService,
+  PasswordService,
+  PostgresModule,
+} from 'libs/shared/src';
+import { GetMyProfileService, UpdateMyProfileService } from './services';
+import {
+  GetMyProfileController,
+  UpdateMyProfileController,
+} from './controllers';
 
 @Module({
   imports: [AuthModule, PostgresModule],
-  providers: [GetMyProfileService],
-  controllers: [GetMyProfileController],
+  providers: [
+    PasswordService,
+    PasswordReuseValidationService,
+    GetMyProfileService,
+    UpdateMyProfileService,
+  ],
+  controllers: [GetMyProfileController, UpdateMyProfileController],
 })
 export class ProfileModule {}

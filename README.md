@@ -15,7 +15,7 @@ A aplicação disponibiliza os serviços necessários para o funcionamento da pl
 | NestJS | Framework para desenvolvimento da API e organização dos módulos da aplicação. |
 | TypeScript | Linguagem utilizada no desenvolvimento. |
 | PostgreSQL | Banco de dados relacional. |
-| MongoDB | Banco de dados não relacional. |
+| MongoDB | Banco de dados não relacional para funcionalidades específicas. |
 | Redis | Armazenamento em memória e suporte ao processamento assíncrono. |
 | BullMQ | Gerenciamento e processamento de filas de tarefas. |
 | Brevo | Serviço de envio de e-mails. |

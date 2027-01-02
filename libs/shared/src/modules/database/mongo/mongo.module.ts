@@ -1,23 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import {
-  PASSWORD_HISTORY_REPOSITORY,
-  PasswordHistoryRepository,
-} from './repositories';
-import { PasswordHistory, PasswordHistorySchema } from './schemas';
-
-const repositories = [
-  {
-    provide: PASSWORD_HISTORY_REPOSITORY,
-    useExisting: PasswordHistoryRepository,
-  },
-];
+import { Example, ExampleSchema } from './schemas';
 
 const schemas = [
   {
-    name: PasswordHistory.name,
-    schema: PasswordHistorySchema,
+    name: Example.name,
+    schema: ExampleSchema,
   },
 ];
 
@@ -49,13 +38,8 @@ const schemas = [
         };
       },
     }),
-
     MongooseModule.forFeature(schemas),
   ],
-  providers: [
-    ...repositories.map((repository) => repository.useExisting),
-    ...repositories,
-  ],
-  exports: repositories.map((repository) => repository.provide),
+  exports: [MongooseModule],
 })
 export class MongoModule {}

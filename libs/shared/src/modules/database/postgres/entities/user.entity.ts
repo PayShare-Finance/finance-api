@@ -9,6 +9,7 @@ import {
 
 import { UserTeamEntity } from './user-team.entity';
 import { PurchasePaymentEntity } from './purchase-payment.entity';
+import { PasswordHistoryEntity } from './password-history.entity';
 
 @Entity('users')
 export class UserEntity {
@@ -66,4 +67,7 @@ export class UserEntity {
 
   @OneToMany(() => PurchasePaymentEntity, (payment) => payment.user)
   payments: PurchasePaymentEntity[];
+
+  @OneToMany(() => PasswordHistoryEntity, (history) => history.user)
+  passwordHistory: PasswordHistoryEntity[];
 }
