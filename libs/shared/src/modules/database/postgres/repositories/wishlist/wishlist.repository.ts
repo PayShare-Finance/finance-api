@@ -32,6 +32,7 @@ export class WishlistRepository implements IWishlistRepository {
   public async findManyByTeam({
     teamId,
     name,
+    status,
     skip,
     take,
   }: FindManyByTeamInputDTO): Promise<[WishListEntity[], number]> {
@@ -47,6 +48,11 @@ export class WishlistRepository implements IWishlistRepository {
         '(wishlist.name ILIKE :search OR wishlist.description ILIKE :search)',
         { search: `%${name}%` },
       );
+
+    if (status)
+      query.andWhere('wishlist.status = :status', {
+        status,
+      });
 
     return query.getManyAndCount();
   }

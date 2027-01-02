@@ -27,6 +27,7 @@ export class FindManyItemsOfWishListService {
   public async execute({
     teamSlug,
     name,
+    status,
     skip,
     take,
     userId,
@@ -42,6 +43,7 @@ export class FindManyItemsOfWishListService {
     const [items, count] = await this.wishlistRepository.findManyByTeam({
       teamId: team.id,
       name,
+      status,
       skip,
       take,
     });

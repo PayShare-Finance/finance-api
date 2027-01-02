@@ -319,6 +319,80 @@ describe('Find many items of wishlist (E2E)', () => {
       );
     });
 
+    it('Should filter items by status', async () => {
+      const team = await createTeam();
+      await createMembership(user, team);
+
+      const approvedItem = await createWishlistItem(team, {
+        status: WishlistStatusEnum.APPROVED,
+      });
+      await createWishlistItem(team, {
+        status: WishlistStatusEnum.REPROVED,
+      });
+      await createWishlistItem(team, {
+        status: WishlistStatusEnum.BOUGHT,
+      });
+
+      const response = await findManyItems(team.slug, {
+        status: WishlistStatusEnum.APPROVED,
+      });
+      const body = response.json<FindManyItemsOfWishListOutputDTO>();
+
+      expect(response.statusCode).toBe(200);
+      expect(body.count).toBe(1);
+      expect(body.items.map((item) => item.id)).toEqual([approvedItem.id]);
+      expect(
+        body.items.every((item) => item.status === WishlistStatusEnum.APPROVED),
+      ).toBe(true);
+    });
+
+    it('Should filter items by status combined with name', async () => {
+      const team = await createTeam();
+      await createMembership(user, team);
+
+      const prefix = `combined-${randomUUID()}`;
+      const matchingItem = await createWishlistItem(team, {
+        name: `${prefix}-matching`,
+        status: WishlistStatusEnum.IN_ANALYSIS,
+      });
+      await createWishlistItem(team, {
+        name: `${prefix}-other-status`,
+        status: WishlistStatusEnum.APPROVED,
+      });
+      await createWishlistItem(team, {
+        name: `other-${randomUUID()}`,
+        status: WishlistStatusEnum.IN_ANALYSIS,
+      });
+
+      const response = await findManyItems(team.slug, {
+        name: prefix,
+        status: WishlistStatusEnum.IN_ANALYSIS,
+      });
+      const body = response.json<FindManyItemsOfWishListOutputDTO>();
+
+      expect(response.statusCode).toBe(200);
+      expect(body.count).toBe(1);
+      expect(body.items.map((item) => item.id)).toEqual([matchingItem.id]);
+    });
+
+    it('Should return an empty list when no item has the informed status', async () => {
+      const team = await createTeam();
+      await createMembership(user, team);
+      await createWishlistItem(team, {
+        status: WishlistStatusEnum.IN_ANALYSIS,
+      });
+
+      const response = await findManyItems(team.slug, {
+        status: WishlistStatusEnum.BOUGHT,
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json<FindManyItemsOfWishListOutputDTO>()).toEqual({
+        count: 0,
+        items: [],
+      });
+    });
+
     it('Should return an empty list when no item matches the filter', async () => {
       const team = await createTeam();
       await createMembership(user, team);
@@ -465,6 +539,18 @@ describe('Find many items of wishlist (E2E)', () => {
       const response = await findManyItems('any-team', { userId: user.id });
 
       expectBadRequest(response, 'property userId should not exist');
+    });
+
+    it('Should return status code 400 when status is not a valid value', async () => {
+      const response = await findManyItems('any-team', { status: 99 });
+
+      expectBadRequest(response, /status must be one of/);
+    });
+
+    it('Should return status code 400 when status is not an integer', async () => {
+      const response = await findManyItems('any-team', { status: 'abc' });
+
+      expectBadRequest(response, /status must be one of/);
     });
 
     it('Should return status code 400 when name exceeds 255 characters', async () => {

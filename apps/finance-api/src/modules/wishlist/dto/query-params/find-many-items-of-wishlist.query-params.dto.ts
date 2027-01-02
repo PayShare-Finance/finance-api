@@ -1,7 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
-import { DEFAULT_TAKE, IParams } from 'libs/shared/src';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { DEFAULT_TAKE, IParams, WishlistStatusEnum } from 'libs/shared/src';
 
 export class FindManyItemsOfWishListQueryParamsDTO {
   @ApiProperty({
@@ -17,6 +24,17 @@ export class FindManyItemsOfWishListQueryParamsDTO {
   @IsString()
   @MaxLength(255)
   name?: string;
+
+  @ApiProperty({
+    description: 'O status do item da lista de desejos',
+    enum: WishlistStatusEnum,
+    example: WishlistStatusEnum.IN_ANALYSIS,
+    required: false,
+  })
+  @Type(() => Number)
+  @IsOptional()
+  @IsEnum(WishlistStatusEnum)
+  status?: WishlistStatusEnum;
 
   @ApiProperty({
     description: 'Quantidade de registros ignorados',
