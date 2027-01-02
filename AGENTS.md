@@ -8,7 +8,7 @@
   - `apps/finance-api` — port 3003, global prefix `/api/finance`
   - `apps/docs-api` — port 3000, aggregates Swagger UIs at `/api/docs`
 - Shared code lives in `libs/shared/src`; imports use path aliases from `tsconfig.json` (`libs/shared/src`, `tests/*`, `apps/*`), not relative paths across boundaries.
-- Infrastructure: PostgreSQL (TypeORM, including password history via trigger), Redis (cache + BullMQ mail queue), Brevo (email). Node 24.15.x / npm 11.12.x.
+- Infrastructure: PostgreSQL (TypeORM, including password history via trigger), MongoDB (Mongoose, configured in `MongoModule` with an example schema), Redis (cache + BullMQ mail queue), Brevo (email). Node 24.15.x / npm 11.12.x.
 
 ## Commands
 
@@ -34,7 +34,7 @@
 
 - Feature modules live under `apps/<app>/src/modules/<feature>/` with per-action files: `controllers/<action>.controller.ts`, `services/<action>.service.ts`, DTOs in `dto/{io,request,query-params,route-params}/`, tests in `__tests__/`, and `index.ts` barrel exports in every directory. Controllers are thin and delegate to a single-action service class with `execute()`.
 - Register new feature modules in the app module's `imports`; add `RouterModule.register` entries for URL path prefixes. Export feature barrels from the app's `modules/index.ts`.
-- Shared database access uses repository interfaces + injection tokens (e.g. `WISHLIST_REPOSITORY`, defined in `repositories/<name>/<name>.repository.interface.ts`). Register new repositories in `PostgresModule` (`useExisting`, provider, exports).
+- Shared database access uses repository interfaces + injection tokens (e.g. `WISHLIST_REPOSITORY`, defined in `repositories/<name>/<name>.repository.interface.ts`). Register new repositories in `PostgresModule` (`useExisting`, provider, exports). MongoDB schemas follow the example in `libs/shared/src/modules/database/mongo/schemas/example.schema.ts` and are registered in `MongoModule`.
 - Request DTOs use `class-validator`/`class-transformer` (including `@Transform` trimming) and `@ApiProperty`; IO DTOs are plain TypeScript types. Global `ValidationPipe` uses `transform: true`, `whitelist: true`, `forbidNonWhitelisted: true`, so unknown fields must be rejected.
 - Protected controllers use `@UseGuards(JwtAuthGuard, PasswordChangeRequiredGuard)` and `@CurrentUser()`; `AuthModule` must be imported by the feature module. `Authorization` checks in services typically return 404 when the team is missing/inactive and 403 when membership is missing/inactive.
 - Email is sent asynchronously via BullMQ: enqueue with `MailQueueService.enqueueMailWithTemplate(...)`, consumed by `MailProcessor`/`MailService`; do not call Brevo inline from feature code.
